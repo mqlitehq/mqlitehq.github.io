@@ -1,6 +1,5 @@
 mqlite main — 完整简体中文文档。
-源码版本：v0.4.3。最新受支持版本：[v0.4.3](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3)。
-源码包含未发布变更。
+源码版本：v0.4.4。最新受支持版本：[v0.4.4](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)。
 本文档跟随 main；使用已发布产物时，请核对相应版本说明。
 英文规范来源：https://github.com/mqlitehq/mqlite/tree/main/docs
 
@@ -8,7 +7,7 @@ mqlite main — 完整简体中文文档。
 
 # 核心概念与订阅过滤器
 
-本文介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 核心概念](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/concepts.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的核心概念](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/concepts.md)；各版本的行为变化见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
+本文介绍 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 核心概念](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/concepts.md)，已安装的 v0.4.3 发行版请见 [v0.4.3 核心概念](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/concepts.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的核心概念](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/concepts.md)；各版本的行为变化见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
 
 > 目标：清晰、完整地说明 MQLite 模型，并与 Azure Service Bus、AWS（SQS + SNS）和 GCP Pub/Sub 的相应服务对照。MQLite 从基本原则出发设计，强调单个 SQLite 文件、可嵌入和对智能体友好；在概念上最接近 Azure Service Bus，因此以 ASB 为主要参照，并在重要之处明确差异。第 1–5 节介绍模型，第 6–11 节介绍**订阅过滤器语言**（`expr`）。
 
@@ -388,7 +387,7 @@ body_text contains "urgent"
 
 # mqlite 的工作原理：在一个 SQLite 文件上构建可靠队列
 
-本文介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 内部原理](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/internals.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的内部原理](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/internals.md)；各版本的行为变化见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
+本文介绍 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 内部原理](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/internals.md)，已安装的 v0.4.3 发行版请见 [v0.4.3 内部原理](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/internals.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的内部原理](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/internals.md)；各版本的行为变化见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
 
 > 这是一份原理讲解：逐表、逐项决策说明 mqlite 的实际构造，以及这种构造*为什么*能支撑可信赖的队列。使用 mqlite 不必先读本文，但它有助于预测系统行为。配套阅读：[concepts.md](https://mqlitehq.github.io/zh-CN/concepts.html) 从外部介绍模型；[conformance.md](https://mqlitehq.github.io/zh-CN/conformance.html) 以测试固定下文的每项承诺。
 
@@ -658,7 +657,7 @@ err := mq.Tx(ctx, func(tx *engine.EngineTx) error {
 
 Broker 使用 **Connect 风格的 HTTP JSON 协议**。每个操作都是向 `/mqlite.v1.<Service>/<Method>` 发送一次携带 JSON 正文的 `POST` 请求，因此可直接使用 curl 调用。本文依据 [`wire/wire.go`](https://github.com/mqlitehq/mqlite/blob/main/wire/wire.go) 中的线协议契约（broker 与 Go SDK 共用的唯一事实来源，避免两者偏离）以及服务端错误映射生成。
 
-本参考介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md)；使用已安装的 v0.4.2 broker 时，请查阅[对应版本参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md)。本文介绍的 broker 时间响应头、调整后的 Go 托管 Receiver 重试与续锁行为、1 秒至 1 小时的队列锁时长范围、保留租约的启动行为以及协调关停响应均包含在 v0.4.3 中；参见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。v0.3.3 已撤回且不再受支持；使用管理接口较少的 v0.3.2 时，请查阅其 tag 中的文档。
+本参考记录 `main` 上面向 v0.4.4 发布目标的行为（参见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)，包括远程写入准入与预提交 `503 unavailable` 分类、`X-Mqlite-Server-Elapsed-Ms`、有界远程 Peek-Lock 批量领取，以及更新后的托管 `Receiver` 租约处理）。打标签后的 v0.4.4 准确快照见 [v0.4.4 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/api-reference.md)，已安装的 v0.4.3 broker 请见 [v0.4.3 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md)，或查阅对应已安装 broker 的 [v0.4.2 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md)。本文介绍的 broker 时间响应头、调整后的 Go 托管 Receiver 重试与续锁行为、1 秒至 1 小时的队列锁时长范围、保留租约的启动行为以及协调关停响应均包含在 v0.4.3 及后续版本中。v0.3.3 已撤回且不再受支持；使用管理接口较少的 v0.3.2 时，请查阅其 tag 中的文档。
 
 每个 RPC 正文必须恰好是一个非 null 的 JSON 对象，包括没有其他请求字段的操作（`{}`）。未知字段和对象之后的额外数据会被拒绝。重复字段沿用 Go `encoding/json` 的行为：后出现的标量值覆盖先前的值，而重复的对象和 map 值可能合并。
 
@@ -668,7 +667,7 @@ Broker 使用 **Connect 风格的 HTTP JSON 协议**。每个操作都是向 `/m
 - **Go SDK 传输**：RPC 客户端从不跟随 HTTP 重定向。默认客户端为每个 broker 保留最多 64 条空闲连接，以支持并发 Receiver，并在 `Client.Close` 时释放自己拥有的空闲连接。通过 `WithHTTPClient` 传入的客户端仍归调用方所有；MQLite 保留其传输和超时设置，但仍禁止 RPC 重定向。自定义传输的 `MaxIdleConnsPerHost` 至少应覆盖 Receiver 并发数加有效预取数（即托管管线中最多同时进行的网络工作量）。如果应用用不透明的包装器替换了进程级 `http.DefaultTransport`，MQLite 会保留该包装器以兼容监控插桩和 mock，且不会关闭它；底层连接池的大小仍由应用负责，因为通用的 `http.RoundTripper` 无法被克隆或调优。
 - **`body`** 在 JSON 中使用 **base64**（Go 将 `[]byte` 编码为 base64）。
 - **时间戳**为 **Unix 纪元毫秒数**（UTC）整数。消息时长使用 `*_ms`；可观测性中明确命名为 `*_seconds` 的时长保留小数秒。
-- **Broker 时间响应头**：每个 broker 响应都包含 `X-Mqlite-Server-Time-Ms`，其值为 UTC 纪元毫秒数，取自租约、TTL、调度和结算（settlement）决策所用的同一时钟。Go 托管客户端只信任成功的 broker 响应中的该字段，并扣除保守的传输预算，将绝对租约截止时间映射到本地单调时钟。旧客户端忽略这个新增响应头。对旧 broker，客户端可使用精度为一秒的 HTTP `Date`；若保守剩余时间下界主要受该精度影响，则使用有界的时钟降级节奏。如果两个响应头都不存在，公开的绝对截止时间仍会保留，但托管 Receiver 会报告一次诊断，在派发前确认租约，并使用有界的不可信时钟节奏，而不会把另一台机器的时间戳直接当成本地调度依据。新建或重新配置的队列接受 `0`（默认 30 秒）或 1 秒至 1 小时的锁时长。包含范围外旧值的数据库仍可读取，但在没有时间头、又无法证明极短租约尚有足够剩余时间时，此回退模式可能采取安全拒绝策略。原始 HTTP 调用方应保留至少一个时间响应头、进行 broker 时间映射，或同步时钟。启用 CORS 的 broker 会向浏览器客户端公开此响应头。
+- **Broker 时间响应头**：每个 broker 响应都包含 `X-Mqlite-Server-Time-Ms`，其值为 UTC 纪元毫秒数，取自租约、TTL、调度和结算（settlement）决策所用的同一时钟。Go 托管客户端只信任成功的 broker 响应中的该字段，并扣除保守的传输预算，将绝对租约截止时间映射到本地单调时钟。`X-Mqlite-Server-Elapsed-Ms` 是在采样该时钟前的单调处理耗时整毫秒下界。有效值会从时钟不确定性中扣除存储与长轮询耗时；续锁调度和请求预算仍使用完整的实测 RPC 时长。缺失、重复、格式错误或过大的耗时值则保持原有的完整 RTT 上界。旧客户端忽略这个新增响应头。对旧 broker，客户端可使用精度为一秒的 HTTP `Date`；若保守剩余时间下界主要受该精度影响，则使用有界的时钟降级节奏。如果两个响应头都不存在，公开的绝对截止时间仍会保留，但托管 Receiver 会报告一次诊断，在派发前确认租约，并使用有界的不可信时钟节奏，而不会把另一台机器的时间戳直接当成本地调度依据。新建或重新配置的队列接受 `0`（默认 30 秒）或 1 秒至 1 小时的锁时长。包含范围外旧值的数据库仍可读取，但在没有时间头、又无法证明极短租约尚有足够剩余时间时，此回退模式可能采取安全拒绝策略。原始 HTTP 调用方应保留至少一个时间响应头、进行 broker 时间映射，或同步时钟。启用 CORS 的 broker 会向浏览器客户端公开这两个响应头。
 - **序号**（`seq_number`）由 broker 分配，是严格递增且**永不复用**的整数（可不连续）；它是**结算消息时使用的标识**，仅在消息存续期间有效。调用方不能设置序号。
 - **交付模式**：默认 Peek-Lock 提供至少一次交付（at-least-once），可能重复，因此消费者必须具备幂等性。Receive-and-delete 是显式选择的至多一次 broker 删除路径，会先删除消息再返回；显式使用同一接收尝试 ID 重试，可重放保存的响应。配置为丢弃的消息 TTL、DLQ 保留策略、强制资源删除和固定订阅到期均是明确的移除路径；参见 [retention.md](https://mqlitehq.github.io/zh-CN/retention.html)。
 - **每种结果只有一个结算动词**：`Complete` / `Abandon` / `Reject` / `Defer`，没有别名。产生新效果时，必须提供 `Receive` 返回的 `lock_token` 且租约尚未过期；下文介绍完全相同请求的回执重放。
@@ -687,7 +686,7 @@ Broker 使用 **Connect 风格的 HTTP JSON 协议**。每个操作都是向 `/m
 | 保留的订阅 | active 与 deleting 合计 10,000 | `MQLITE_MAX_SUBSCRIPTIONS`（serve）/ `Options.MaxSubscriptions` 或 `WithMaxSubscriptions`（嵌入式） |
 | 过滤器 `expr` 源码 | 限制长度与 AST 节点数 | 内部限制（参见 [concepts.md](https://mqlitehq.github.io/zh-CN/concepts.html#subscription-filters-expr)） |
 
-v0.4.3 还对新的 Peek、Receive 与 ReceiveDeferred 批次应用 32 MiB 序列化计量阈值。
+v0.4.3 及后续版本对新的 Peek、Receive 与 ReceiveDeferred 批次应用 32 MiB 序列化计量阈值。
 计量包含消息正文、base64 膨胀、JSON 转义及元数据。引擎返回使批次达到阈值的那条消息，
 然后停止领取下一条，因此上限是阈值加一条消息；已有的单条大消息仍能取得进展。
 Peek 使用 `from_seq` 翻页；ReceiveDeferred 调用方再次请求尚未返回的序号。
@@ -849,7 +848,7 @@ curl -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
 
 Go 托管 Receiver 会在同一轮 Receive 的全部瞬时重试中保留该尝试 ID。首次瞬时失败不增加客户端生成的延迟，但 HTTP 429/503 可以通过有效的 `Retry-After` 提示控制节奏。持续失败使用带等比例抖动的指数退避，基础值为 500ms，生成延迟上限为三秒。有效提示可将某次等待提高到最多 60 秒；只要提示提高了生成延迟，就会在等待前调用错误处理函数，包括首次失败。`Retry-After: 0` 不能消除后续退避。Receiver 接受相对秒数与 HTTP-date 两种格式。绝对日期使用同一响应中可解析的 `Date` 作为基准，否则使用本地收到响应的时刻；格式错误、负值和溢出值会被忽略。取消会中断等待。成功响应（包括空批次）会开始新一轮，并生成新的尝试 ID。HTTP 500–599 按 5xx 规则视为瞬时错误；状态码 600 是终止性错误。续锁和结算使用独立的重试策略。
 
-- **请求** `ReceiveRequest`：`queue`、`max_messages`（int，默认 1，最大 256）、`wait_time_ms`（int，长轮询，最大 20000）、`receive_mode`（int：`0` 为 peek-lock，`1` 为 receive-and-delete；其他值返回 `400 invalid_argument`）、`receive_attempt_id`（string，可选幂等键；Peek-Lock 重试仅在所有已保存租约仍有效时重放相同批次；Receive-and-Delete 重放不含 token 的保存响应）。
+- **请求** `ReceiveRequest`：`queue`、`max_messages`（int，默认 1，最大 256）、`wait_time_ms`（int，长轮询，最大 20000）、`receive_mode`（int：`0` 为 peek-lock，`1` 为 receive-and-delete；其他值返回 `400 invalid_argument`）、`receive_attempt_id`（string，可选幂等键；Peek-Lock 重试仅在所有已保存租约仍有效时重放相同批次；Receive-and-Delete 重放不含 token 的保存响应）。在远程 Turso/libSQL broker（v0.4.4+）上，Peek-Lock `Receive` 使用每次存储写往返最多 16 条消息的有界快速路径（对批量、先发后收或 `receive_attempt_id` 重试调用先做一次只读探针；对单条消息或 `strict_fifo` 通知唤醒直接发起 1-RTT 写入）。无论是新领取，还是此前保存的尝试已部分或全部失效后的重试，每次往返最多返回 16 条消息，不再退回到多往返交互式领取循环；仍有效的 `receive_attempt_id` 重试会原样重放保存的 token 而不领取新消息，且 broker 在返回任何 Peek-Lock HTTP `200` 响应前都会重新检查租约是否过期（若尝试在传输途中跨过截止时间则重新回收，部分过期批次中保留仍有效的成员，对刚提交但未返回的过期 token 尝试原子 CAS 回退，若已无有效租约则在远程存储返回 `503 outcome_unknown`、在本地存储返回 `500 internal`——写入已提交后绝不返回 `503 unavailable`；远程 `ReceiveDeferred` 每次 1-RTT Hrana 事务同样最多批量处理 16 个不重复序号；参见 [turso.md](https://mqlitehq.github.io/zh-CN/turso.html)）。
 - **响应** `ReceiveResponse`：`messages`（[Message]），每条都携带用于结算的 `lock_token`（peek-lock 模式）。
 
 ```bash
@@ -908,7 +907,7 @@ Go SDK 要求结果数与请求消息数完全一致、顺序相同，完成结�
 - **请求** `RenewBatchRequest`：`queue`、`messages`（[{`seq_number`, `lock_token`}]）。**每次最多 512 条消息**，超出返回 `400 invalid_argument`。
 - **响应** `RenewBatchResponse`：`results`（[{`seq_number`, `ok`, `locked_until_ms`}]）。该条目锁陈旧或过期时为 `ok=false`（不使整个批次失败）；每条都像 `Renew` 一样按自己的 `lock_token` 校验所有权。
 
-`locked_until_ms` 是实际提交的 broker 绝对截止时间，必须在它之前再次续锁。`ok=true` 表示租约在 **broker 语句结束时**有效，不是响应到达调用方时有效。结果还需要映射、编码并传回，因此极短的租约可能在传输中到期。当前 broker 返回与租约使用同一时钟的 `X-Mqlite-Server-Time-Ms`；托管 Receiver 结合该观测、本地单调时钟和保守的传输预算，而不是直接比较两台主机的墙上时钟。截止时间不可用时，它在派发前执行有界同步 Renew，将续锁节奏与请求看门狗分开，为下一次请求预留两个已观测往返时间，并且绝不会仅因本地墙上时钟落在很宽的不确定区间内就延长租约。精确确认的租约若短于 50ms 最小节奏，会安全拒绝，而不会进入续锁热循环。旧 broker 在可用时使用 HTTP `Date`；两个时间头都缺失时，保留公开的绝对截止时间，但不把它用作托管的本地调度依据。Receiver 会报告一次诊断，在派发前确认所有权，并保持保守的 250ms 节奏。该回退模式没有相对租约时长信息，因此应保留至少一个时间响应头。新建及重新配置的队列明确将锁时长限制为 1 秒至 1 小时；零表示默认 30 秒。范围外的旧配置仍可读取，但极短租约在无法证明可安全续锁时可能被安全拒绝。原始 `RenewBatch` 调用方也应进行 broker 时钟映射（或同步时钟），不能仅凭时钟偏移就认定 `ErrLockLost`。（如果写入本身超过了租约期限，会得到 `ok=false`，而不是一个实际上从未持有的锁。）与单条 Renew 一样，批量操作不改变 token、状态和 `delivery_count`，并提交“已有截止时间”与 broker 新计算的 `now + lock_duration` 候选值中的较晚者（受固定订阅寿命限制）。
+`locked_until_ms` 是实际提交的 broker 绝对截止时间，必须在它之前再次续锁。`ok=true` 表示租约在 **broker 语句结束时**有效，不是响应到达调用方时有效。结果还需要映射、编码并传回，因此极短的租约可能在传输中到期。当前 broker 返回与租约使用同一时钟的 `X-Mqlite-Server-Time-Ms`；托管 Receiver 结合该观测、本地单调时钟和保守的传输预算，而不是直接比较两台主机的墙上时钟。经过校验的 `X-Mqlite-Server-Elapsed-Ms` 会从时钟不确定性中扣除处理耗时；完整的 RPC 时长仍可用于续锁节奏计算。截止时间不可用时，它在派发前执行有界同步 Renew，将续锁节奏与请求看门狗分开，为下一次请求预留两个已观测往返时间，并且绝不会仅因本地墙上时钟落在很宽的不确定区间内就延长租约。精确确认的租约若短于 50ms 最小节奏，会安全拒绝，而不会进入续锁热循环。旧 broker 在可用时使用 HTTP `Date`；两个时间头都缺失时，保留公开的绝对截止时间，但不把它用作托管的本地调度依据。Receiver 会报告一次诊断，在派发前确认所有权，并保持保守的 250ms 节奏。该回退模式没有相对租约时长信息，因此应保留至少一个时间响应头。新建及重新配置的队列明确将锁时长限制为 1 秒至 1 小时；零表示默认 30 秒。范围外的旧配置仍可读取，但极短租约在无法证明可安全续锁时可能被安全拒绝。原始 `RenewBatch` 调用方也应进行 broker 时钟映射（或同步时钟），不能仅凭时钟偏移就认定 `ErrLockLost`。（如果写入本身超过了租约期限，会得到 `ok=false`，而不是一个实际上从未持有的锁。）与单条 Renew 一样，批量操作不改变 token、状态和 `delivery_count`，并提交“已有截止时间”与 broker 新计算的 `now + lock_duration` 候选值中的较晚者（受固定订阅寿命限制）。
 
 Go SDK 要求每个请求条目恰好对应一个按原顺序排列的结果。成功续锁必须包含正的 `locked_until_ms`；续锁失败不能声称有截止时间。格式错误的续锁结果会被拒绝，不会视为已续锁。
 
@@ -941,6 +940,7 @@ Go SDK 要求每个请求条目恰好对应一个按原顺序排列的结果。�
 
 - **请求** `PeekRequest`：`queue`、`from_seq`（int，可选）、`state`（string，可选：`active`/`locked`/`deferred`/`scheduled`/`dead_lettered`）、`max`（int，默认 32，最大 1000）。
 - **响应** `PeekResponse`：`messages`（[Message]，包含 `state` 和 `dead_letter_reason`/`description`）。
+- **并发说明**：`Peek` 是诊断浏览操作。在远程 libSQL/Turso 后端上，大型多消息响应可能会跨越多次只读查询分页读取（通过 `from_seq` 推进，并在提供方拒绝超大响应时自适应减半）；分页期间的并发消费与入队不会隔离在单个原子时间点快照内。
 
 ### Stats（统计）
 
@@ -1007,7 +1007,7 @@ Go SDK 的 `client.DeleteQueue(ctx, name) error` 以及等价嵌入式方法保�
 |---|---|---|---|
 | `kind` | string | `queue` | `queue` 表示普通队列。高级 engine/wire 接口中的 `subscription` 可重配置已有的合法 支撑队列，但不能创建没有主题映射的 支撑队列；创建请使用 `Subscribe`。 |
 | `lock_duration_ms` | int（ms） | `30000`（30s） | **Peek-Lock 窗口**。到达 `locked_until_ms` 时，新的结算与续锁立即失败；reaper 随后在未达投递上限时将行返回 `active`，达到上限则转入死信。`Renew` 用此时长延长同一次有效尝试；提交后的截止时间从不早于现有值。**不支持按每次 `Receive` 覆盖**，它由队列固定。`0` 选择默认 30s；显式值必须在 `1000` 至 `3600000`（1s–1h）之间，含端点。含旧范围外值的数据库仍可打开，但显式重配置必须满足范围。升级和重配置不会改写或缩短已经签发给消费者的 `locked_until_ms`。 |
-| `max_delivery_count` | int | `10` | 普通交付尝试预算。第 N 次普通 Peek-Lock `Receive` 仍是可用的最后一次尝试；只有该持锁尝试被 abandon、租约到期，或启动恢复时满足 `delivery_count >= N`，才以 `reason=MaxDeliveryCountExceeded` 转入死信。`ReceiveDeferred` 增加计数，但当前不使用 N 作为准入检查。`0` 使用默认值 10。 |
+| `max_delivery_count` | int | `10` | 普通交付尝试预算。第 N 次普通 Peek-Lock `Receive` 仍是可用的最后一次尝试；只有该持锁尝试被 abandon、租约到期（包括传输途中或在派发处理函数／初始确认前到期），或启动恢复时满足 `delivery_count >= N`，才以 `reason=MaxDeliveryCountExceeded` 转入死信。`ReceiveDeferred` 增加计数，但当前不使用 N 作为准入检查。`0` 使用默认值 10。 |
 | `default_ttl_ms` | int（ms） | `0` = 不限 | 消息 TTL 的默认值**与上限**。Send 的较短正 `ttl_ms` 会生效；较长值被截到上限。定时 Send 的有效 TTL 从计划可见时刻起算。到期时结束普通交付，并转入 DLQ 或丢弃，参见 `dead_letter_on_expire`。 |
 | `dead_letter_on_expire` | bool | `true` | TTL 到期时：`true` → 转入 DLQ；`false` → 静默丢弃。 |
 | `dedup_window_ms` | int（ms） | `0` = **关闭** | 重复检测窗口。`0` 完全关闭去重（此时 `message_id` 只是元数据）。`>0` 合并窗口内相同 `message_id` 的重复发送，参见 [`Message` 对象 → `message_id`、去重与唯一性](#message_id-dedup--uniqueness)。 |
@@ -1157,13 +1157,13 @@ curl -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
 | 429 | `resource_exhausted` | active 与 deleting 订阅容量已满（`mqlite.ErrSubscriptionLimit`） |
 | 413 | `message_too_large` | 正文超过 `MaxMessageBytes`（默认 1 MiB），或请求解码超过 `server.MaxBodyBytes`（默认 32 MiB） |
 | 499 | `canceled` | 请求 context 被取消。托管 Receiver 自身 context 仍有效时，将收到的 499 视为瞬时错误并重试同一 Receive 尝试。调用方取消会停止 Receive 重试并取消 处理函数 context；`Run` 返回前仍会等待活动 处理函数、续锁和有界的清理结算结束。参见[消费者停止边界](https://mqlitehq.github.io/zh-CN/operations.html#consumer-stops-and-host-interruptions)。 |
-| 503 | `unavailable` | Broker 优雅排空在 `Receive` 第一次 领取 前阻止了它。响应包含 `Retry-After: 1`（启用 CORS 时也向浏览器代码公开）；应使用**同一** `receive_attempt_id` 重试，因为本请求本身可能正重放此前响应丢失的 领取。已经完成一次确认空轮次的长轮询则以 `200` 和空 `messages` 列表唤醒。 |
+| 503 | `unavailable` | 未提交任何写入的临时 broker 不可用（`mqlite.ErrUnavailable`）：包括 broker 优雅排空在 `Receive` 第一次 领取 前将其拦截（v0.4.3+），以及远程写入准入背压和已确认的提交前／执行前争用重试耗尽（v0.4.4+——v0.4.3 在提交前争用耗尽时返回 `500 internal`）。响应包含 `Retry-After: 1`（启用 CORS 时也向浏览器代码公开）。调用方可按退避策略重试；对于 `Receive`，应使用**同一** `receive_attempt_id` 重试，因为本请求本身可能正重放此前响应丢失的 领取。已经完成一次确认空轮次的长轮询则以 `200` 和空 `messages` 列表唤醒。 |
 | 503 | `outcome_unknown` | 远程（Turso/libSQL）写入丢失提交回执，**可能已生效，也可能未生效**。**不要盲目重试**；按 `message_id`/去重进行消息对账，或按保留的公开密钥 ID 对账密钥操作（`mqlite.ErrOutcomeUnknown`）。只会发生于远程存储，不会发生于本地文件/`:memory:`。 |
 | 500 | `internal` | 非预期服务端错误 |
 
 `503 outcome_unknown` 一行描述的是 broker 自己生成的响应。Go SDK 对生命周期删除收到的任何 HTTP 5xx 都视为 `ErrOutcomeUnknown`，即使信封代码为 `internal`，因为中间层可能在 broker 已提交后生成该响应。
 
-Go SDK 重新导出 `mqlite.ErrLockLost`、`ErrDedupConflict`、`ErrInvalidArgument` 和 `ErrOutcomeUnknown` 等 sentinel 错误，使 `errors.Is` 在嵌入式和客户端模式下都能工作。队列或订阅删除一旦被接受，即使类型化 HTTP 结果为 `state:"deleting"`，该操作也属于成功。
+Go SDK 重新导出 `mqlite.ErrLockLost`、`ErrDedupConflict`、`ErrInvalidArgument`、`ErrUnavailable` 和 `ErrOutcomeUnknown` 等 sentinel 错误，使 `errors.Is` 在嵌入式和客户端模式下都能工作。队列或订阅删除一旦被接受，即使类型化 HTTP 结果为 `state:"deleting"`，该操作也属于成功。
 
 连接具备资源感知能力的 broker 时，缺失队列同时匹配 `mqlite.ErrQueueNotFound` 和更宽泛的 `mqlite.ErrNotFound`，与嵌入式模式使用相同层级。新客户端连接旧 broker 时，收到的是不含 `resource` 的旧信封，只能匹配 `ErrNotFound`。
 
@@ -1175,7 +1175,7 @@ Go SDK 将普通成功响应正文限制为 64 MiB，错误正文限制为 64 Ki
 
 # CLI 参考（`mqlite`）
 
-本文档介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md)。下文所述的跨调用本地结算和保留租约的维护行为不包含在 v0.4.2 中；如果使用该版本的已安装二进制程序，请参阅[该 tag 对应的 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/cli.md)。另见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
+本文档记录 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/cli.md)，已安装的 v0.4.3 二进制程序请见 [v0.4.3 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md)。下文所述的跨调用本地结算和保留租约的维护行为不包含在 v0.4.2 中；如果使用该版本的已安装二进制程序，请参阅[该 tag 对应的 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/cli.md)。另见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
 
 一个二进制程序，**两种模式**——同一组命令既可访问本地 SQLite 数据库（嵌入式模式），也可访问运行中的 broker（客户端模式），由环境变量决定：
 
@@ -1243,7 +1243,13 @@ MQLITE_DB=file:/data/mq.db MQLITE_TOKENS=mqk_dev mqlite serve --addr :6754
 | `--metrics` | `false` | 在 API 端口上启用经过认证的 `/metrics`；覆盖 `MQLITE_METRICS`；`--metrics=false` 可禁用 |
 | `--insecure-allow-remote` | `false` | 认证禁用时，允许绑定非环回地址（否则拒绝） |
 
-监听地址也可以来自 **`MQLITE_ADDR`**（优先级：`--addr` > `MQLITE_ADDR` > `:6754`；空白值会被拒绝）。禁用认证（`MQLITE_TOKENS=off`）时，除非传入 `--insecure-allow-remote`，否则 broker **拒绝绑定非环回地址**，且 **`MQLITE_CORS` 默认关闭**。
+监听地址也可以来自 **`MQLITE_ADDR`**（优先级：`--addr` > `MQLITE_ADDR` > `:6754`；空白值会被拒绝）。禁用认证（`MQLITE_TOKENS=off`）时，除非传入 `--insecure-allow-remote`，否则 broker **拒绝绑定非环回地址**，且 **`MQLITE_CORS` 默认关闭**。挂载的密钥文件可以通过 **`MQLITE_TOKENS_FILE`** 和 **`MQLITE_MONITOR_TOKENS_FILE`** 直接加载（无需 shell 包装脚本）；同时设置环境变量及其对应的 `*_FILE` 变量，或指向空文件、不可读文件，都会导致启动失败。
+
+### `healthcheck`——探测 broker 存活状态
+```bash
+mqlite healthcheck [--url http://127.0.0.1:6754/healthz] [--timeout 3s]
+```
+向 `/healthz`（默认由 `MQLITE_ADDR` 推导，或使用 `http://127.0.0.1:6754/healthz`）发送无认证的 `GET` 请求，且仅在收到 HTTP `200` 时以退出码 `0` 返回，使极简 `FROM scratch` 容器在不依赖外部工具的情况下即可执行健康检查。
 
 提供 RPC API、公开的 `/` 和 `/healthz`，以及嵌入式管理控制台 `/ui`（除非设置 `MQLITE_UI=off`）。启用控制台时，在交互式浏览器中打开 `/` 会重定向到 `/ui/`；curl 和 JSON 客户端仍收到机器可读的服务发现信息。只需一个参数，即可在同一 API 端口启用 Prometheus：
 
@@ -1686,9 +1692,9 @@ broker 默认监听 `:6754`（`mqlite serve --addr :6754`）。完整端点与�
 ## Docker / GHCR
 
 > **版本与升级兼容性。**
-> 当前已发布版本为 **v0.4.3**，默认端口为 **6754**，schema token 为 **7**。
-> [发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3)提供各平台归档、校验和与验证范围说明。
-> 下方示例使用该准确版本。
+> 本源码面向 **v0.4.4**，默认端口为 **6754**，schema token 为 **7**。
+> 使用下方示例中的准确 v0.4.4 二进制或镜像前，请先在 [v0.4.4 发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)
+> 核对其标签、归档、校验和与验证范围说明。
 > v0.3.3 已撤回、不受支持，且由 v0.4.0 及后续版本声明撤回；
 > 其公开产物和准确镜像仅供取证或兼容性检查，不得部署。
 >
@@ -1707,21 +1713,21 @@ v0.4.2 是基于 v0.4.1 的同 schema 补丁。
 会进入已启用的控制台；curl 和 JSON 客户端仍然获得服务发现响应。
 协议契约不变，无需重建数据库。
 
-已发布镜像支持多架构（amd64 + arm64）。运行该版本：
+目标镜像支持多架构（amd64 + arm64）；运行前请确认已发布：
 
 ```bash
-# Published v0.4.3, default port 6754
+# v0.4.4 release target, default port 6754
 docker run -d --name mqlite -p 6754:6754 \
   -v mqlite-data:/data \
   -e MQLITE_DB=file:/data/mq.db \
   -e MQLITE_TOKENS=mqk_prod_CHANGEME \
   -e MQLITE_MONITOR_TOKENS=mqk_monitor_CHANGEME \
   -e MQLITE_SYNC=FULL \
-  ghcr.io/mqlitehq/mqlite:0.4.3
+  ghcr.io/mqlitehq/mqlite:0.4.4
 ```
 
 - 命名卷 `mqlite-data` 使 SQLite 文件在重启后仍然保留。
-- 生产环境固定使用准确的 `0.4.3`。镜像 `>= 0.3.0` 监听 `6754`；
+- 生产环境固定使用准确的 `0.4.4`。镜像 `>= 0.3.0` 监听 `6754`；
   **`0.2.x` 及更早版本监听 `8080`**。
 - 验证：`curl http://localhost:6754/`（服务发现卡片）和 `/healthz`。
   指标默认关闭。对于私有 broker，或已在入口阻断公开 `/metrics` 的部署，
@@ -1729,6 +1735,7 @@ docker run -d --name mqlite -p 6754:6754 \
   指标抓取使用相同的 API 端口；启用后的服务发现响应包含 `"metrics":"/metrics"`。
   控制台启用时，在浏览器打开根 URL 会重定向到 `/ui/`；
   curl 和 JSON 客户端继续获得服务发现卡片。
+- **未发布的演示／金丝雀构建：** 正式发布版始终报告打标签时的 `internal/version.Version` 常量，绝不设置 `BuildVersion`。从源码构建未发布的演示或金丝雀二进制时，可传入 `-ldflags "-X github.com/mqlitehq/mqlite/internal/version.BuildVersion=<label>"`，使 `/`、`/Status`、`/Observe` 和 `mqlite version` 明确区分其与正式发布版；正式发布流水线中绝不能传入 `BuildVersion`。
 
 ## Fly.io（低成本方案）
 
@@ -1739,7 +1746,7 @@ app            = "your-mqlite"
 primary_region = "sin"            # pick a region near you
 
 [build]
-  image = "ghcr.io/mqlitehq/mqlite:0.4.3"   # exact published version
+  image = "ghcr.io/mqlitehq/mqlite:0.4.4"   # exact release-target image
 
 [env]
   MQLITE_DB = "file:/data/mq.db"            # SQLite on the persistent volume
@@ -1756,10 +1763,17 @@ primary_region = "sin"            # pick a region near you
   auto_start_machines  = true               # start on the next request
   min_machines_running = 0                  # scale to zero
 
+  [http_service.concurrency]
+    type       = "requests"                 # long-poll Receive holds an in-flight request for its wait window
+    soft_limit = 160                        # avoid low connection-based limits starving sends
+    hard_limit = 200                        # size above peak long-poll consumers + active callers
+
 [[vm]]
   size   = "shared-cpu-1x"                  # lowest shared CPU
   memory = "256mb"                          # lowest memory
 ```
+
+> **并发上限配置与常驻／缩容至零：** 根据 [Fly.io 配置参考](https://docs.fly.io/reference/configuration/#the-services-concurrency-section)，省略 `[http_service.concurrency]` 时默认采用 `type = "connections"`、`soft_limit = 20` 且除非显式配置否则不设硬上限，而已有或由模板创建的 Machine 可能携带显式的 `hard_limit`（例如 `25`）。务必核查已部署 Machine 的实际 `concurrency` 配置，不要想当然假定默认值。每个空闲的长轮询 `Receive` 都会在其配置的等待窗口内（最长 20 s）占用一个在途请求／连接；如果触及较低的连接上限，Fly Proxy 会在请求到达 `mqlite` 之前将新请求排队，从而在 broker 原本空闲的情况下导致 `Send` 调用和 `/healthz` 探针停滞或超时。应使用 `type = "requests"`，并将 `soft_limit` / `hard_limit` 配置为高于峰值长轮询消费者数量加预期突发调用方数量，同时保持在 Machine 的 CPU 和内存预算之内。另请注意，上方示例使用 `auto_stop_machines = "stop"` 与 `min_machines_running = 0`（缩容至零）；如需常驻单 Machine broker 以承载持续长轮询消费者，应改为 `auto_stop_machines = "off"` 和 `min_machines_running = 1`。
 
 ```bash
 fly apps create your-mqlite
@@ -1848,7 +1862,7 @@ v0.3.2 及后续版本的只读指标抓取器或控制台监控视图，使用�
 隔离恢复验证和回滚。使用全新恢复目录，避免旧 WAL/SHM 文件附着到快照。
 
 **v0.2.0 数据库使用 schema 2；v0.3.0/v0.3.1/v0.3.2 及已撤回的 v0.3.3 使用 schema 5；
-v0.4.0 至 v0.4.3 使用 schema 7。**
+v0.4.0 至 v0.4.4 使用 schema 7。**
 中间阶段未打标签的生命周期构建使用 schema 6。这些 token 之间没有原地迁移方式。
 测试不同 token 前，先核对所有状态下保留的工作，保留旧二进制／数据库组合及一致备份，
 并另建 v0.4.x 数据库。不要重写旧文件的 schema 标记。
@@ -1882,35 +1896,33 @@ MQLITE_TOKENS=mqk_prod_CHANGEME \
 
 ## 核对已发布版本
 
-使用仍受支持的当前 Go 工具链，一次安装准确已发布版本的 broker 和 MCP 命令：
+先在 [Releases](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4) 确认 v0.4.4 已发布，再使用仍受支持的当前 Go 工具链，一次安装准确已发布版本的 broker 和 MCP 命令：
 
 ```sh
-go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.3 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.3
+go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.4 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.4
 mqlite version
-go list -m -json github.com/mqlitehq/mqlite@v0.4.3
+go list -m -json github.com/mqlitehq/mqlite@v0.4.4
 ```
 
 若已设置 `GOBIN`，从该目录使用已安装二进制；未设置 `GOBIN` 时，从 `$(go env GOPATH)/bin` 使用。
-`mqlite version` 必须报告 `0.4.3`。MCP 客户端检查 `initialize.serverInfo.version`；
+`mqlite version` 必须报告 `0.4.4`。MCP 客户端检查 `initialize.serverInfo.version`；
 `mqlite-mcp` 没有 `--version` 标志。Go 1.21 源码最低要求与构建生产二进制所用的受支持工具链是两回事。
 
-使用预构建二进制时，从 [v0.4.3 发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3)
+使用预构建二进制时，从 [v0.4.4 发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)
 下载对应操作系统／架构的归档及 `checksums.txt`。解压运行之前，核对该归档的 SHA256
-与校验和中同名条目一致。独立客户端使用自己的 [v0.1.2 发布页](https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.2)
+与校验和中同名条目一致。独立客户端使用自己的 [v0.1.3 发布页](https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.3)
 和 `SHA256SUMS`；它是独立的模块与可执行文件。
 
-已发布的双平台镜像索引固定为以下摘要：
+按 v0.4.4 发布页记录的准确摘要拉取已发布的双平台镜像索引（或解析并固定 `ghcr.io/mqlitehq/mqlite:0.4.4` 的索引摘要）：
 
 ```sh
-docker pull ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc
-docker run --rm ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc version
+docker pull ghcr.io/mqlitehq/mqlite:0.4.4@sha256:<published-index-digest>
+docker run --rm ghcr.io/mqlitehq/mqlite:0.4.4@sha256:<published-index-digest> version
 ```
 
-镜像命令必须报告 `0.4.3`。部署时应记录该摘要；可变的 `latest` 标签不能固定部署身份。
+镜像命令必须报告 `0.4.4`。部署时应记录该摘要；可变的 `latest` 标签不能固定部署身份。
 
-发布说明披露了维护者批准的有限验证：完整回归／CI 与集成、60 分钟本地工作负载，
-以及 30 分钟直接引擎 Turso 工作负载。计划的 24/48 小时验收及八个跨时段 Turso 窗口尚未完成。
-安装和健康检查不能替代对应用自身工作负载的持续负载验证。
+已完成验收的记录与验证边界请参阅 [v0.4.4 发布说明](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)。安装和健康检查不能替代对应用自身工作负载的持续负载验证。
 
 ## 验证部署
 
@@ -2549,12 +2561,11 @@ Secret 访问权限。Azure 托管 ServiceMonitor/PodMonitor CRD 与上游 Prome
 
 # 生产运维
 
-本手册介绍已发布 v0.4.3 的行为（端口 6754，schema token 7），并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 运维手册](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/operations.md)。
-运行已安装的 v0.4.2 二进制时，请使用[对应版本运维手册](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/operations.md)。
+本手册记录 `main` 上面向 v0.4.4 发布目标的行为（端口 6754，schema token 7）。打标签后的 v0.4.4 准确快照见 [v0.4.4 运维手册](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/operations.md)，已安装的 v0.4.3 broker 请见 [v0.4.3 运维手册](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/operations.md)，或使用对应已安装二进制的 [v0.4.2 运维手册](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/operations.md)。
 尤其是，下述保留租约的启动与本地维护、协同 broker 关停，以及调整后的托管 Receiver 行为
-均包含在 v0.4.3 中；参见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
+均包含在 v0.4.3 及后续版本中；参见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
 v0.3.3 已撤回且不受支持；其公开产物和准确镜像仅供取证或兼容性检查，不得部署。
-v0.4.3 保留 v0.4.0 对 v0.3.3 的撤回声明。
+v0.4.4 保留 v0.4.0 对 v0.3.3 的撤回声明。
 从 v0.3.2 或其他 schema-5 版本升级时，必须按下述流程使用全新数据库。
 运行时管理的访问密钥要求 v0.3.1；v0.3.0 只支持配置 token。
 统一的 `Observe` 与已配置的监控凭据要求 v0.3.2。
@@ -2633,9 +2644,10 @@ v0.3.2 提供完整、仅含 active 项的 `ListSubscriptions` 操作，但没�
 
 ## Broker 优雅关停
 
-下面的协同关停和保留租约的重启契约要求 v0.4.3；已安装的 v0.4.2 broker
+下面的协同关停和保留租约的重启契约要求 v0.4.3 或更高版本；已安装的 v0.4.2 broker
 不提供这些保证。它也不会排空应用消费者。取消 `Receiver.Run` 会取消在途处理函数的上下文。
-`Run` 仍会等待处理函数与结算返回，但不会在取消前给予处理函数自然完成的宽限期。
+`Run` 仍会等待处理函数、续锁关停与结算返回，包括在每个处理函数返回后最多 30 秒的终结确认。
+它不会在取消前给予处理函数自然完成的宽限期；忽略上下文的回调或传输层可能会等待更久。
 被中断的投递可能消耗投递机会，或在达到配置上限时进入 DLQ。
 计划停止消费者且必须完成其工作时，应先在应用层停止新工作并排空，再取消消费者。
 
@@ -2661,8 +2673,7 @@ broker 启动会保留 active 资源上尚未到期的 Peek-Lock 租约、隔离
 锁时长和部署宽限期应确保计划重启通常能在剩余租期内完成。
 测量从停止旧 broker 到新 listener 就绪的完整间隔，包含数据库打开和 schema 检查。
 默认租约为 30 秒；实测远程存储重启及续锁／结算延迟需要更多余量时，应配置更长租约。
-托管 Go 客户端的续锁与结算重试预算也有上限：Complete/Abandon 终结结算清理的总预算
-最多五秒，包含首次请求和所有重放。因此，在租约到期前恢复是保住特定处理函数结算的必要条件，
+托管 Go 客户端的续锁与结算重试预算也有上限：Complete/Abandon 终结确认从处理函数返回起最多拥有 30 秒总预算，包含续锁交接、首次请求、全部重放及退避等待，且单次结算请求最多十五秒。确认过程复用相同的队列、序号、token、操作与参数，不会重新执行处理函数。瞬时确认重试耗尽后会通过 `WithErrorHandler` 报告 `ErrOutcomeUnknown`，并保留最终根因供 `errors.Is`/`errors.As` 检查。若预算在等待处理阶段心跳结束时耗尽，则不会发出新的结算请求；在任何结算请求发出前的超时并不意味着结算结果未知。像 `ErrLockLost` 这类确定性错误会原样报告且不重试；永久性错误也会停止 `Run`。该预算本身不会延长租约（启用自动续锁时，心跳会在同一有界确认阶段内继续运行）；精确保留的回执可以在原租约到期后确认此前已提交的效果，而产生新效果仍需要有效 token。因此，在租约到期前恢复是保住特定处理函数结算的必要条件，
 但不是充分条件；重试预算耗尽后，不会在 broker 稍后恢复时自动继续。
 持有有效 token 也不能保证外部副作用只发生一次。
 
@@ -2706,7 +2717,7 @@ Turso/libSQL 替换仍须保持单活，先停再启；这些关停行为不意�
 
 ## 消费者停止与主机中断
 
-这些边界描述已发布 v0.4.3 与两个 Go 客户端的托管 `Receiver.Run`。
+这些边界描述 v0.4.4（及 v0.4.3）与两个 Go 客户端的托管 `Receiver.Run`。
 SDK 不会安装进程信号处理器。宿主应用决定 SIGINT/SIGTERM、stdin EOF 和平台宽限期
 如何影响其上下文；`Consumer.Shutdown` 以及先停止准入、再排空的 API 均未实现。
 Ctrl-D 通常产生 stdin EOF，不是进程信号，也不会自动取消上下文；`mqlite serve` 不读取 stdin。
@@ -2715,7 +2726,7 @@ Ctrl-D 通常产生 stdin EOF，不是进程信号，也不会自动取消上下
 |---|---|
 | Broker 在剩余租期内停止并重启 | 活跃 Receiver 会重试，并可复用持久化的 token。续锁和结算还必须在各自重试预算内完成。保持单个活跃 broker，不要取消 Receiver 的控制上下文。 |
 | Broker 停机持续到租约到期 | 原 token 无法续锁或产生新的结算效果。未达到 `MaxDeliveryCount` 时返回 active；达到上限时进入 DLQ。保留的精确请求回执仍可确认此前已提交的结算。 |
-| 应用取消 `Run` | Receive 重试停止，处理函数／续锁上下文立即取消。`Run` 仍等待工作器和清理结束。处理函数返回 `nil` 请求 Complete；返回非 nil 请求在新上下文中执行最多五秒的 Abandon，除非最终续锁失败已使结算不安全。取消不会给处理函数宽限期。 |
+| 应用取消 `Run` | Receive 重试、处理函数上下文以及处理阶段心跳立即取消。`Run` 仍会等待工作器以及有界终结确认结束（从处理函数返回起最多 30 秒，单次结算请求最多十五秒）。已进入结算阶段的自动续锁投递会在该确认预算内保持心跳。取消不会给处理函数宽限期。 |
 | 处理函数、错误回调或自定义传输忽略取消 | 等待这些工作结束时，关停可能一直阻塞。上下文取消是协作式的，不是终止 goroutine，也不是硬返回截止时间。 |
 | 应用调用 Close 方法 | `Receiver.Close` 不执行操作；`Client.Close` 仅释放 SDK 拥有的空闲 HTTP 连接。两者都不会取消活跃 Run。`Embedded.Close` 等待的是已获准数据库工作，不是应用处理函数。关闭客户端或引擎前，先取消并等待 Receiver 返回。 |
 | Broker 仍可用时，消费者被杀死、SIGSTOP 或容器暂停 | 被杀死的进程无法结算；被暂停的进程无法续锁。到期租约遵循通常的重投／DLQ 规则。即使旧 token 已被隔离，恢复后的处理函数也可能已经造成外部变更。 |
@@ -2881,6 +2892,12 @@ SQLite 文档中的 [WAL-reset 问题](https://www.sqlite.org/wal.html#the_wal_r
 并确认每个队列都报告 `locked=0`。
 维护窗口仍有有效 token 时，不要用旧版本地 CLI 检查数据库或执行 vacuum。
 
+分块 `ReceiveAndDelete + AttemptID` 回执（在 v0.4.4 中引入，schema token 仍为 `7`）会在完整序列化回执超过 `4,500,000` 字节时写入——既包括多消息本地 SQLite 批次（例如四条 1 MiB 消息），也包括远程存储上的超大单条消息。虽然 `schemaVersion` 仍为 `7` 且 v0.4.3 二进制仍能打开该数据库，但较旧的 v0.4.3 解码器期望直接读取消息数组，无法重放分块清单（`invalid response`）。从写入分块回执的构建版本降级回 v0.4.3 之前：
+
+1. 暂停可能发出足以触发分块回执的新 `ReceiveAndDelete + AttemptID` 调用的流量。
+2. 保持新版实例运行，在其有效窗口内核对并结清所有在途或结果不确定的 `AttemptID`（仅等待 TTL 到期会丢弃回执，无法恢复未确认的响应）。
+3. 仅在所有待处理的 `AttemptID` 重放都结算完成后，再切换至 v0.4.3 二进制。
+
 从 **v0.3.0、v0.3.1、v0.3.2 或已撤回的 v0.3.3 切换到 v0.4.0** 时，
 schema 从 **5 → 7**，端口 **6754** 不变。
 持久化队列生命周期、固定订阅到期列及索引使数据库不兼容；没有原地迁移。
@@ -2961,7 +2978,7 @@ Prometheus 抓取现在默认关闭：设置 `MQLITE_METRICS=on` 或使用 `--me
 
 # Turso / libSQL：并发与嵌入式副本（MQLITE-4）
 
-本指南介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md)；各版本的行为变化见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
+本指南记录 `main` 上面向 v0.4.4 发布目标的行为（包括四级写入准入、`503 unavailable` / `ErrUnavailable` 分类、1-RTT 快速路径、写组合并、有界远程 Peek-Lock 批量领取，以及托管 Go `Receiver` 中逐成员的过期租约隔离）。打标签后的 v0.4.4 准确快照见 [v0.4.4 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/turso.md)，已安装的 v0.4.3 broker 请见 [v0.4.3 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md)，v0.4.2 请见 [v0.4.2 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md)；各版本的行为变化见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
 
 MQLite 在本地 SQLite 文件和远程
 [Turso](https://turso.tech)/libSQL 数据库上运行同一套引擎——设置 `MQLITE_DB=libsql://<db>.turso.io`
@@ -3008,7 +3025,19 @@ MQLite 在本地 SQLite 文件和远程
 | 物理连接复用 | SQLite 连接保持打开 | `http.DefaultTransport` 仍然复用 TCP/TLS 连接 | 对 WebSocket 连接本身进行池化 |
 
 在单个 MQLite 进程内使用小型远程连接池是安全的，因为 Turso 主节点会将各连接的写入串行化；
-这不意味着同时运行两个 broker 或嵌入式 `Engine` 实例也是安全的。对于 `libsql://`，一次连接租借
+这不意味着同时运行两个 broker 或嵌入式 `Engine` 实例也是安全的。在 v0.4.4+（v0.4.3 中不含此机制）中，单个远程 `Engine` 内的变更操作会经由一个四级有界单写入者 FIFO 准入队列（`renew > urgent > normal > background`，默认等待者上限 `1024`）串行准入，避免并发调用方跨越 HTTP 往返彼此在 `SQLITE_BUSY` 上碰撞；同时普通只读快照（`Peek`、`Stats`、`Observe`、`ListSubscriptionsWithOptions`，以及只读空队列／维护探针）留在连接池的其余连接上执行，不占用写入队列。在 v0.4.4+ 的 `libsql://`（HTTP Hrana）路径上：
+
+- **空闲维护与空 `Receive` 轮询**（包括携带 `AttemptID` 的托管 `Receiver` 轮询）会先执行带索引的只读存储探针，无到期或可领取消息时不申请写入许可。
+- **单操作 1-RTT 写入快速路径**会为直连队列和主题的 `SendOne` / `Schedule` 执行带围栏条件的单语句 `INSERT ... SELECT ... RETURNING`（覆盖单个及最多 `32` 个活跃订阅的多订阅扇出，支持不依赖时间的过滤器、每订阅 TTL 上限及排序模式），为 0 匹配的过滤主题发布提供 1-RTT 只读清单围栏（零写入许可），为冷启动突发提供按地址 singleflight 的只读连接池路由预热，为单目标 `dedup_window_ms > 0` 发送和 `Complete` 提供 1-RTT 事务性 Hrana 批次，并为单消息 `PeekLock` 领取提供 1-RTT 带围栏的 `UPDATE ... RETURNING`；任何缓存元数据或订阅清单漂移都会返回零行并干净回退到 `inTx`。
+- **有界远程 Peek-Lock 批量 `Receive`**（无论是否携带 `receive_attempt_id`，涵盖先发后收与驻留通知唤醒），清晰区分客户端 RPC、存储只读探针、存储写入批次与唤醒分支：
+  - 对于 `max_messages == 1`（或 `strict_fifo`）且由本地通知唤醒的客户端 `Receive` 请求，直接尝试 1-RTT 存储写入而不额外做只读探针；若其他消费者抢先领走该消息，则通过只读连接池探针确认并重新驻留，不开启写事务。
+  - 对于 `max_messages >= 2` 的客户端 `Receive` 请求（无论先发后收还是由通知唤醒），先执行一次只读存储探针统计可领取的活跃消息并检查有效 `receive_attempt_id`，随后在单次存储写往返中通过一个事务性 Hrana 写入批次领取最多 `min(max_messages, active_count, 16)` 条消息（且受最坏响应大小预算约束）——唤醒后总计不超过两次存储往返。
+  - 当请求 `max_messages > 16`（`max_messages` 最大允许 256）时，每次远程 Peek-Lock 往返最多返回 16 条消息，而不是回退到 `O(max * RTT)` 的交互式事务去阻塞远程写入者并导致早领租约在返回前过期；调用方循环拉取剩余消息即可。已有的 Peek-Lock `receive_attempt_id` 重试在只读探针后同样只需一次远程写往返（共享同一 `(queue, receive_attempt_id)` 的并发重试会合并到单一 leader 写入之后，并在只读连接池上并行验证／重放有效批次）：只要所有已保存租约在返回时刻仍有效归属，该往返即原样重放原始 token 与截止时间（若 `Renew` 已将租约延后超过原截止时间，则重放当前续期后的截止时间），而不领取新消息；一旦任意已保存租约过期（包括跨越存储往返本身）、已结算或失去所有权，则原子清除陈旧尝试记录（保持其他仍有效租约不受影响），并在同一 `receive_attempt_id` 下领取一批新的有界消息（最多 16 条）。远程 `ReceiveDeferred`（`Pick`）同样在单次事务性 Hrana 流水线往返中锁定最多 16 个不重复正整数序号，而不是逐条串行事务。在返回任何 Peek-Lock 响应（引擎或 HTTP `200`）前，broker 都会校验每条返回消息的 `locked_until_ms` 严格大于当前 broker 时钟／`X-Mqlite-Server-Time-Ms`：若已提交批次仅部分过期，则保留并返回仍有效的成员，并对刚签发但未返回的过期 token 执行尽力原子 CAS 回退（`WHERE state='locked' AND lock_token=?`）；若新提交的全部租约在返回前均已过期，则执行同样的 CAS 回退并在远程存储返回 `ErrOutcomeUnknown`（`503 outcome_unknown`）、在本地存储返回 `500 internal`——绝不返回仅严格保留给可证实未提交写入的 `ErrUnavailable`（`503 unavailable`）。仅当调低的响应大小预算连两条最坏情况消息都装不下、调用 `ReceiveAndDelete` 或命中旧版／回退重放时，才走交互式事务路径（且清除了陈旧 Peek-Lock 尝试的回退也会重新进入有界 1-RTT 领取路径，而非执行 `O(max * RTT)` 交互循环）。
+- **待处理写组合并**会将排队的兼容 `RenewBatch` 调用与带围栏的 `SendOne` / `Schedule` 调用（包括直连队列、单／多订阅主题扇出和开启去重的发送）合并为单次 `/v2/pipeline` POST 中的独立 `execute` 或事务性 `batch` 操作加内联 `close`，写入者空闲时零等待，并保持逐调用方的错误、去重冲突与取消隔离。在有界流水线窗口内，远程发送延迟与写往返次数随并发呈亚线性变化，而非 `O(N * RTT)` 线性增长。
+- **背压与已确认的提交前争用**（v0.4.4+）映射为 `ErrUnavailable`（HTTP `503 unavailable`，附带 `Retry-After: 1`），明确区别于写入可能已提交时的 `ErrOutcomeUnknown`（HTTP `503 outcome_unknown`）。
+- **持续高 RTT 下的自动续锁压力与最终尝试过期：** 当实测 RTT 接近或超过剩余锁时长的一半时，托管 `Receiver` 的自动续锁会立即调度下一次续锁（`delay == 0`）以保住租约所有权。这会将每条单独消息的速率自节流至最多 `1/RTT`，并在 RTT 恢复后立刻回到约 1/3 租期的节奏，但该节流是**逐消息**生效的：短租约下 `N` 条并发在途消息仍可能向单一远程写入者产生高达 `N/RTT` 的续锁请求（虽可借由 `RenewBatch` 合并部分缓解，但客户端没有全局续锁速率上限）。如果某次投递的租约在传输途中或在派发处理函数／初始确认完成前已过期，托管 `Receiver` 会丢弃该过期成员，避免用过期锁执行处理函数；因此在 `MaxDeliveryCount=1` 的队列上（或处于消息最后一次投递尝试时），该过期尝试可能未经执行处理函数就进入 DLQ。在远程 Turso/libSQL 部署中，应让 `LockDuration` 显著高于预期峰值 RTT（例如采用 `10–30 s`，而非 `1 s` 下限）。
+
+对于 `libsql://`，一次连接租借
 覆盖一个普通操作或一个完整事务。归还租借连接时，会先丢弃其逻辑 Hrana 连接，防止它进入空闲槽位
 或直接交给等待中的调用方；这**不会**关闭共享 HTTP 传输层及其 TCP/TLS 保活连接。
 无论使用本地还是远程后端，每个 broker 进程都会将成本较高的全队列观测查询结果共享约 10 秒；
@@ -3139,8 +3168,10 @@ Turso 嵌入式副本保留一份**从远程主节点同步的本地 libSQL 文�
 ## 验证状态
 
 ```
-hermetic (always, in CI)   engine/storage_test.go    conn-error retry classifier
-live  (creds-gated, nightly) engine/turso_test.go     full lifecycle vs real Turso
+hermetic (always, in CI)     engine/storage_test.go    conn-error retry classifier,
+                                                       sub-linear concurrency scaling,
+                                                       local-vs-HTTP-Hrana semantic parity
+live  (creds-gated, nightly) engine/turso_test.go      full lifecycle & multi-sub fan-out vs real Turso
 ```
 
 仅可在专用、可丢弃的测试数据库上运行真实远程测试。
@@ -3189,10 +3220,10 @@ SQL NULL 和匹配的关闭回执继续保留原有含义。
 
 # 保留、删除与存储空间回收
 
-本页介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。v0.3.3 已撤回且不受支持；其公开产物仅供取证或兼容性检查，
-不得部署。v0.4.3 保留 v0.4.0 对 v0.3.3 的撤回声明。
+本页记录 `main` 上面向 v0.4.4 发布目标的行为。v0.3.3 已撤回且不受支持；其公开产物仅供取证或兼容性检查，
+不得部署。v0.4.4 保留 v0.4.0 对 v0.3.3 的撤回声明。
 v0.3.2 已有 DLQ 保留和自动本地空间回收，但除非明确注明版本差异，
-下述工作预算均描述 v0.4.3。
+下述工作预算均描述 v0.4.4（及 v0.4.3）。
 v0.3.2 不具备 v0.4.0 引入的队列和订阅生命周期 API。
 
 ## 哪些操作会移除保留中的消息
@@ -3461,13 +3492,17 @@ go test ./engine -run '^$' \
 
 手动触发的 **Turso 性能浸泡测试** Action 让一个包内部 Engine 直接访问专用验证数据库。它独立于 HTTP broker，使用四条闭环测试通道：两个标准队列、一个 `group_fifo` 队列和一个 `strict_fifo` 队列。每条通道反复发送一个唯一的 256 字节消息体，接收并验证该消息体完全一致，然后完成消息，再开始下一轮。这样既能保持存活消息工作集有界，又能运行正常的后台维护。
 
-四条逻辑通道共享一个固定准入限制：测试程序最多同时进行一次数据库调用（`metadata.json` 中的 `foreground_max_in_flight=1`）。它们的初始启动时间名义上分别错开 0、250、500 和 750 ms；元数据将其记录为 250 ms 的通道启动错峰。相对于四连接的远程连接池，这样可以避免同步启动突发，并将前台调用需求保持在连接池上限以下，为正常后台维护留出余量。该配置有意采用可持续的稳定性与趋势负载。它不是容量测试，其吞吐量不能解释为后端的最大吞吐量。
+四条通道和监控查询（`Stats` 与结算回执计数）共享最多四个并发数据库调用的限制。测试程序在 `metadata.json` 中将该限制记录为 `foreground_max_in_flight=4`，并将各通道初始启动时间错开 250 ms（名义偏移分别为 0、250、500 和 750 ms）以分散初始调用。
 
-准入限制只适用于测试程序发起的调用。Engine 后台工作任务绕过该限制，而且它并不预留 Turso 主节点上串行化的写锁。
+该限制与远程连接池的四个连接一致。Engine 后台工作任务绕过测试程序限制，但共用该连接池。测试程序既不专门为维护任务预留连接，也不预留 Turso 主节点的写锁。该工作负载下的吞吐量用于跟踪稳定性与趋势，而非衡量后端的最大容量。
 
 触发工作流时可选择 2、10 或 30 分钟。先运行 2 分钟，验证凭据、清理和证据收集；再用 30 分钟完成预期的持续趋势检查。该工作流与已有 Turso nightly 套件共享一个仓库级并发锁，因为两者都会通过 `TestMain` 重置同一数据库。两个工作流在测试获准重置数据库前，都会按失败关闭原则校验验证主机白名单。绝不能将任一工作流指向生产数据库。
 
-产物每分钟记录一次数据，最后不足一分钟的窗口也会额外记录一次，内容包括：各通道及总体的 cycles/s；Send、Receive、Complete 和端到端的 p50/p95/p99 与最大延迟；空结果/错误计数；队列积压；结算回执计数；存储结果与重试；连接池等待；后台维护轮次状态；以及运行器能够提供的 Go 堆、RSS、goroutine、GC 和进程 CPU。维护快照从进程内存复制，不会额外查询远程数据库。`metadata.json`、`windows.jsonl`、`summary.json`、`summary.md` 和测试日志保留 14 天。错误、消息体不匹配、账目核对失败、最终仍有积压或精确清理失败，均使测试失败；失败前已经写出的证据仍可上传。前台失败和各窗口的存储错误记录安全生成的类别、可获得的 HTTP/SQLite 状态，以及单向错误指纹。证据中绝不复制提供方文本、URL、凭据或消息体；指纹仅用作关联私有日志的键。
+产物每分钟记录一次数据，最后不足一分钟的窗口也会额外记录一次，内容包括：各通道及总体的 cycles/s；Send、Receive、Complete 和端到端的 p50/p95/p99 与最大延迟；空结果/错误计数；队列积压；结算回执计数；存储结果与重试；连接池等待；后台维护轮次状态；以及运行器能够提供的 Go 堆、RSS、goroutine、GC 和进程 CPU。
+
+每个窗口仅列出该窗口内发生过调用或重试的存储操作。例如，某分钟内没有事务调用或重试时，`storage.operations` 中会省略 `transaction`。
+
+维护快照从进程内存复制，不会额外查询远程数据库。`metadata.json`、`windows.jsonl`、`summary.json`、`summary.md` 和测试日志保留 14 天。错误、消息体不匹配、账目核对失败、最终仍有积压或精确清理失败，均使测试失败；失败前已经写出的证据仍可上传。前台失败和各窗口的存储错误记录安全生成的类别、可获得的 HTTP/SQLite 状态，以及单向错误指纹。证据中绝不复制提供方文本、URL、凭据或消息体；指纹仅用作关联私有日志的键。
 
 单次非最终 `Stats` 或结算回执计数采样，如果以 `connection` 类别失败，会被记录为缺口，并允许在下一个计划采样时恢复；测试程序不会发起额外查询来强行恢复。在该缺口期间，总体及各通道的积压和结算回执字段均为 `null`，旧值不会作为最终状态展示。整次测试中任意位置的第二次监控失败、任何其他操作或错误类别（包括工作集不变量），或者最终采样失败，都会使浸泡测试失败。每个窗口记录结构化的监控状态，摘要记录失败采样次数与恢复状态。
 
@@ -3595,7 +3630,7 @@ mqlite 提供合理的默认值；大多数部署无需改动。以下按大致�
 
 # 一致性规范：mqlite 的正确行为（TCK）
 
-本规范介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 一致性规范](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/conformance.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的一致性规范](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/conformance.md)；各版本的行为变化见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
+本规范介绍 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 一致性规范](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/conformance.md)，已安装的 v0.4.3 发行版请见 [v0.4.3 一致性规范](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/conformance.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的一致性规范](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/conformance.md)；各版本的行为变化见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
 
 本文是 mqlite **必须**遵守的规范性行为要求：这些不变量定义何为“正确”，不依赖具体实现细节。每项都有交叉引用的隔离测试强制执行，共同构成 mqlite 的 TCK。破坏本文任一**必须**（MUST）要求的改动，属于行为变更，而非重构。
 
@@ -3881,7 +3916,7 @@ MQLite 将 `go.mod` 的最低版本固定为 **`go 1.21`**，使 SDK 仍可直�
 
 ## 仅远程访问的配套模块
 
-只调用 broker 的应用可以改用官方的 [MQLite Remote Client for Go](https://github.com/mqlitehq/mqlite-go)。其模块路径仍为 `github.com/mqlitehq/mqlite-go`；已发布版本 `v0.1.2` 的源码最低要求是 Go 1.13，且仅使用标准库，因此不会链接嵌入式引擎、SQLite、libSQL/Turso 或 CGO。
+只调用 broker 的应用可以改用官方的 [MQLite Remote Client for Go](https://github.com/mqlitehq/mqlite-go)。其模块路径仍为 `github.com/mqlitehq/mqlite-go`；版本 `v0.1.3`（与 `v0.1.2` 一样）的源码最低要求是 Go 1.13，且仅使用标准库，因此不会链接嵌入式引擎、SQLite、libSQL/Turso 或 CGO。
 较低的最低版本是兼容性承诺，并不建议在生产环境运行已停止维护的工具链：应尽可能使用仍受支持的 Go 版本构建。应用需要嵌入式模式、事务发件箱（transactional outbox）、规范化观测数据解码或托管访问密钥管理时，应使用本主模块。
 
 ## 最低版本限制锁定了哪些依赖
@@ -3916,7 +3951,11 @@ HTTP v2 传输及其协议／结果辅助代码，在 `internal/libsqlcompat` �
 
 Go 漏洞扫描并不覆盖全部原生 SQLite 缺陷。SQLite 的 [WAL-reset 问题](https://www.sqlite.org/wal.html#the_wal_reset_bug) 会影响较旧的 SQLite 版本，触发条件是多个连接并发写入同一个 WAL 数据库或对其执行 checkpoint。MQLite 将本地写入和 checkpoint 串行安排在一个 SQL 连接上。另一个本地连接使用 SQLite `mode=ro` 和 `query_only` 进行观测读取，因此无法写入或执行 checkpoint。外部备份连接必须保持只读，绝不能对正在使用的数据库文件启动另一个写入者或 checkpoint 执行者。[运维手册](https://mqlitehq.github.io/zh-CN/operations.html#consistent-backups) 保留了这一限制。更改连接模型前，应审阅原生引擎的安全公告。
 
-容器操作系统软件包与 Go 依赖属于不同的安全边界。运行时镜像会先在受支持的 Alpine 分支内升级已安装的 APK 软件包，再添加证书和时区数据。受支持的基础镜像标签也可能包含较旧软件包：Alpine 3.24.1 包含 OpenSSL 3.5.7，而其软件仓库提供了修复 [CVE-2026-14456](https://openssl-library.org/news/secadv/20260813.txt) 的 3.5.8 补丁。现有 Docker CI 任务使用经过校验和验证的 Trivy 发行版和最新漏洞数据库，独立于 `govulncheck` 扫描实际镜像中的操作系统软件包。HIGH/CRITICAL 漏洞会使任务失败，不排除任何安全公告；JSON 报告作为 artifact 保留。更新扫描器时，应先审阅官方发行说明，再同时更新版本和校验和。CI 与发布镜像构建均绕过运行时阶段缓存，确保即使基础标签未变也会执行 APK 升级。最终发布候选的确切镜像在晋级前也必须通过操作系统扫描。MQLite 的静态 Go 二进制并不链接这些系统 OpenSSL 库，但这不能作为发布可避免的运行时漏洞软件包的理由。
+容器操作系统软件包与 Go 依赖属于不同的安全边界。由于 `mqlite` 编译为完全静态的纯 Go 二进制（`CGO_ENABLED=0`），运行时镜像使用 `FROM scratch`，不包含任何操作系统用户态、shell、libc 或包管理器。镜像仅从构建阶段复制静态二进制、TLS CA 证书（`/etc/ssl/certs/ca-certificates.crt`）、IANA 时区数据（`/usr/share/zoneinfo`）、许可证/声明以及可写的 `/data` 和 `/tmp` 目录。Docker CI 与发布镜像门禁对每个多平台候选镜像（`linux/amd64` 与 `linux/arm64`）强制执行三项独立检查：
+
+1. 构建阶段使用 `govulncheck -mode=binary` 扫描保留符号（`-ldflags "-w"`）的已编译静态二进制。
+2. `.github/scripts/image_candidate.py` 按严格的极简 `scratch` 白名单审计每个 OCI 层（拒绝任何预期之外的文件、目录、设备/FIFO、whiteout 或逃逸 `/usr/share/zoneinfo` 的符号链接）。
+3. 经校验和验证的 Trivy 发行版（`--scanners vuln --pkg-types os --severity HIGH,CRITICAL`）使用最新漏洞数据库扫描每个导出的平台归档，校验精确的 `ImageID`、`DiffIDs` 和平台元数据，拒绝任何检测到的操作系统用户态或操作系统软件包清单，且一旦出现 HIGH/CRITICAL 发现即判定失败，不排除任何安全公告。（这项操作系统软件包 Trivy 门禁连同 Go `govulncheck -mode=binary` 门禁及 OCI 层白名单，均为各自独立的有界检查，并不构成对所有外部组件或全部严重级别均零发现的笼统承诺。）更新扫描器时，应先审阅官方发行说明，再同时更新版本和校验和。CI 与发布镜像构建均绕过运行时阶段缓存并拉取最新构建器输入，确保 CA 证书与 Go 工具链安全补丁保持最新。
 
 ## 如何强制执行版本锁定
 
@@ -4062,7 +4101,7 @@ make build           # → bin/mqlite-mcp  (also: go build ./cmd/mqlite-mcp)
 
 # 示例
 
-这些示例介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 示例](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/examples.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的示例](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/examples.md)；各版本的行为变化见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
+这些示例覆盖 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 示例](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/examples.md)，已安装的 v0.4.3 发行版请见 [v0.4.3 示例](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/examples.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的示例](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/examples.md)；各版本的行为变化见 [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md)。
 
 经认证的生产者/消费者凭据、Go SDK 密钥管理、控制台和 MCP 流程，参见[访问密钥](https://mqlitehq.github.io/zh-CN/access-keys.html)（v0.3.1 及更新版本）。
 
@@ -4184,7 +4223,7 @@ func main() {
 
 通过 HTTP 连接运行中的 broker。`Receiver` 运行托管消费循环：返回 `nil` → Complete，返回错误 → Abandon（低于最大次数时重投，最后一次尝试失败则进入 DLQ），并提供自动续锁和可配置并发。
 
-本例核心调用也适用于 MQLite Remote Client for Go，即仅标准库、仅远程的配套模块。安装 `github.com/mqlitehq/mqlite-go@v0.1.2`，将导入改为 `mqlite "github.com/mqlitehq/mqlite-go"`。它的源码下限为 Go 1.13。同一应用还需要嵌入式、`Observe` 或托管访问密钥管理时，使用下面展示的主模块。
+本例核心调用也适用于 MQLite Remote Client for Go，即仅标准库、仅远程的配套模块。安装 `github.com/mqlitehq/mqlite-go@v0.1.3`，将导入改为 `mqlite "github.com/mqlitehq/mqlite-go"`。它的源码下限为 Go 1.13。同一应用还需要嵌入式、`Observe` 或托管访问密钥管理时，使用下面展示的主模块。
 
 ```go
 package main
@@ -4231,7 +4270,7 @@ func process(ctx context.Context, body []byte) error {
 }
 ```
 
-`WithAutoRenew` 保持当前交付尝试有效，不消耗另一次 `delivery_count`。每次成功续锁保留“现有租约截止时间”和 broker 新计算的 `now + lock_duration` 候选值中的较晚者（受固定订阅到期时间限制），而不是给旧截止时间叠加时长。请求必须在现有租约到期前到达，且不能延长消息 TTL 或固定订阅寿命。已知租约仍留有时间时，Receiver 会重试瞬时续锁失败。前一响应测得往返开销不可忽略时，它会提前发起，为保守的本地截止时间留下传输余量。若精确确认的租约短于最小安全节奏，或续锁被拒绝、无法在该截止时间前确认，它会取消单条 处理函数 context，并跳过该陈旧交付的 Complete/Abandon。Handler 必须遵守 `ctx.Done()` 且保持幂等：失锁后其他消费者可能收到消息。完全相同的 Complete 和 Abandon 请求共用五秒结算总预算，包括首次请求和回执丢失后的重放；broker 结算回执使重放安全。Broker 或中间层返回 HTTP 499 时，只要 Receiver 自身 context 仍有效，就会使用相同 Receive 尝试 ID 重试。若代理移除两个 broker 时间头，`WithErrorHandler` 会收到一次时钟降级诊断。
+`WithAutoRenew` 保持当前交付尝试有效，不消耗另一次 `delivery_count`。每次成功续锁保留“现有租约截止时间”和 broker 新计算的 `now + lock_duration` 候选值中的较晚者（受固定订阅到期时间限制），而不是给旧截止时间叠加时长。请求必须在现有租约到期前到达，且不能延长消息 TTL 或固定订阅寿命。已知租约仍留有时间时，Receiver 会重试瞬时续锁失败。前一响应测得往返开销不可忽略时，它会提前发起，为保守的本地截止时间留下传输余量。若精确确认的租约短于最小安全节奏，或续锁被拒绝、无法在该截止时间前确认，它会取消单条 处理函数 context，并跳过该陈旧交付的 Complete/Abandon。Handler 必须遵守 `ctx.Done()` 且保持幂等：失锁后其他消费者可能收到消息。完全相同的 Complete 和 Abandon 请求从处理函数返回起共用 30 秒确认总预算，包含续锁交接、首次请求、回执丢失后的重放以及退避等待。单次请求最多耗时十五秒，并受剩余总预算限制；broker 的精确结算回执使重放安全，无需再次调用处理函数。瞬时确认重试耗尽后会以 `ErrOutcomeUnknown` 报告给 `WithErrorHandler`，并保留最终根因供 `errors.Is`/`errors.As` 检查。启用自动续锁时，心跳也会在该有界确认窗口内继续运行，且取消 `Run` 仍会等待正在返回的处理函数完成终结确认。Broker 或中间层返回 HTTP 499 时，只要 Receiver 自身 context 仍有效，就会使用相同 Receive 尝试 ID 重试。若代理移除两个 broker 时间头，`WithErrorHandler` 会收到一次时钟降级诊断。
 
 ## 4. 主题订阅生命周期
 

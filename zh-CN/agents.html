@@ -74,10 +74,10 @@
 
 <div class="wrap">
 
-<div class="stamp">本文档跟随 <a href="https://github.com/mqlitehq/mqlite/tree/main">main · 源版本 v0.4.3（含未发布变更）</a>。最新受支持版本是
-  <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3">v0.4.3</a>
+<div class="stamp">本文档跟随 <a href="https://github.com/mqlitehq/mqlite/tree/main">main · 源版本 v0.4.4</a>。最新受支持版本是
+  <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4</a>
   （当前文档对应源码的默认端口为 6754，schema token 为 7）。安装命令使用 <code>@latest</code>，它解析已发布的模块版本，而不是 <code>main</code>。请使用
-  <a href="https://github.com/mqlitehq/mqlite/tree/v0.4.3/docs">v0.4.3 文档</a>
+  <a href="https://github.com/mqlitehq/mqlite/tree/v0.4.4/docs">v0.4.4 文档</a>
   了解其准确 API。v0.3.3 已撤回、不再受支持，且自 v0.4.0 起被标记为撤销版本；其公开产物仅供取证或兼容性检查，不得部署。</div>
 
 <div class="head">
@@ -102,7 +102,7 @@
     }
   }
 }</code></pre>
-  <p>当前文档对应的源码提供 <strong>22 个工具</strong>， <strong>29 条路由</strong> 和 <strong>26 条命令</strong>。下表以该源码为准；已发布的二进制可能不包含 main 中尚未发布的变更。请确保 broker 和 <code>mqlite-mcp</code> 来自同一发布版本。 <code>observe</code> 工具要求 broker 与 MCP 服务端均为 v0.3.2 或更高版本。密钥管理工具要求 v0.3.1 或更高版本：</p>
+  <p>当前文档对应的源码提供 <strong>22 个工具</strong>， <strong>29 条路由</strong> 和 <strong>27 条命令</strong>。下表以该源码为准；已发布的二进制可能不包含 main 中尚未发布的变更。请确保 broker 和 <code>mqlite-mcp</code> 来自同一发布版本。 <code>observe</code> 工具要求 broker 与 MCP 服务端均为 v0.3.2 或更高版本。密钥管理工具要求 v0.3.1 或更高版本：</p>
   <div class="tbl"><table>
     <tr><th>工具</th><th>功能</th></tr>
     <tr><td><code>list_queues</code></td><td>列出普通队列与订阅后备队列，包括正在删除的名称</td></tr>
@@ -240,9 +240,11 @@
   403 permission_denied · 404 not_found ·
   409 name_conflict / already_exists / lock_lost / key_conflict /
       queue_not_empty / subscription_not_empty ·
-  413 message_too_large · 429 resource_exhausted · 503 outcome_unknown。
-  遇到 409 lock_lost，应重新执行 Receive，而不是重试结算。503
-  outcome_unknown 可能已经提交；应核对结果，而不是盲目重试。
+  413 message_too_large · 429 resource_exhausted · 503 unavailable / outcome_unknown。
+  遇到 409 lock_lost，应重新执行 Receive，而不是重试结算。遇到 503 unavailable
+  （Retry-After: 1），写入未提交——可按退避策略重试（Receive 应保留同一
+  receive_attempt_id）。503 outcome_unknown 可能已经提交；应核对结果，
+  而不是盲目重试。
   精确结算回执从记录时起保留 30 分钟；重放不会延长
   窗口，资源删除或到期可能使重放提前结束。如果核对结果需要超出
   该窗口，应保留应用侧证据。

@@ -1,10 +1,10 @@
 {
   "pages": {
     "index.html": {
-      "sourceSha256": "99469c9a9c9124401828750dc1b664d64f9c09b9c48d2453ace5ae3f0e2fa049"
+      "sourceSha256": "b1de20eea2a16d4ccd8eeee5ede04ffb944ada63d49856a0842a7bd4ff343209"
     },
     "agents.html": {
-      "sourceSha256": "c416b0b45bac574519e40e4697ce15d77aa075dce00143fc72b2d513ed83458f"
+      "sourceSha256": "d1fe38d05abc946b0c412112992292522cf9bc9e015dfc7b93f19aa031d2f468"
     }
   },
   "strings": {
@@ -65,7 +65,7 @@
     ". Use the": "。请使用",
     ". Use the full SDK below for embedded queues, transactional outbox, observation, or managed access-key administration.": "。若需要嵌入式队列、事务发件箱、观测功能或托管访问密钥管理，请使用下方的完整 SDK。",
     "/": "/",
-    "/ui console · unified Observe and /metrics · 26 CLI commands · 22 MCP tools · Grafana starter": "/ui 控制台 · 统一 Observe 与 /metrics · 26 条 CLI 命令 · 22 个 MCP 工具 · Grafana 入门套件",
+    "/ui console · unified Observe and /metrics · {{CLI_COUNT}} CLI commands · {{TOOL_COUNT}} MCP tools · Grafana starter": "/ui 控制台 · 统一 Observe 与 /metrics · {{CLI_COUNT}} 条 CLI 命令 · {{TOOL_COUNT}} 个 MCP 工具 · Grafana 入门套件",
     "01 · publish": "01 · 发布（Publish）",
     "02 · route": "02 · 路由",
     "03 · copy": "03 · 复制",

@@ -47,7 +47,7 @@
   </div>
 </div></nav>
 <div class="wrap">
-  <div class="stamp"><a class="document-label" href="dependencies.html" aria-current="page">Dependencies</a> · Source: <a href="https://github.com/mqlitehq/mqlite/blob/main/docs/dependencies.md">mqlite main · docs/dependencies.md</a> — source v0.4.3 with unreleased changes. Latest supported release: <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3">v0.4.3</a>. These docs track main; use the linked release for published artifacts.</div>
+  <div class="stamp"><a class="document-label" href="dependencies.html" aria-current="page">Dependencies</a> · Source: <a href="https://github.com/mqlitehq/mqlite/blob/main/docs/dependencies.md">mqlite main · docs/dependencies.md</a> — source v0.4.4. Latest supported release: <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4</a>. These docs track main; use the linked release for published artifacts.</div>
   <main class="prose">
 <h1 id="dependency-policy--the-go-121-floor">Dependency policy &amp; the go 1.21 floor</h1>
 <p>MQLite pins its <code>go.mod</code> floor at <strong><code>go 1.21</code></strong> so the SDK stays drop-in
@@ -57,7 +57,7 @@ and how the freeze is enforced so it can&#39;t be lifted by accident.</p>
 <h2 id="remote-only-companion-module">Remote-only companion module</h2>
 <p>Applications that only call a broker can instead use the official
 <a href="https://github.com/mqlitehq/mqlite-go">MQLite Remote Client for Go</a>. Its module
-path remains <code>github.com/mqlitehq/mqlite-go</code>; released version <code>v0.1.2</code> has a Go 1.13
+path remains <code>github.com/mqlitehq/mqlite-go</code>; version <code>v0.1.3</code> (like <code>v0.1.2</code>) has a Go 1.13
 source floor and uses only the standard library, so it does not link the embedded
 engine, SQLite, libSQL/Turso, or CGO.
 The low floor is a compatibility promise, not a recommendation to run an
@@ -151,19 +151,32 @@ read-only and never run another writer/checkpointer against the live file. The
 <a href="operations.html#consistent-backups">operations runbook</a> preserves that restriction.
 Review native engine advisories before changing this connection model.</p>
 <p>Container OS packages have a separate security boundary from Go dependencies.
-The runtime image upgrades installed APKs within the supported Alpine branch
-before adding certificates and time-zone data. A supported base tag can still
-contain older packages: Alpine 3.24.1 included OpenSSL 3.5.7, while its repository
-provides the 3.5.8 patch for <a href="https://openssl-library.org/news/secadv/20260813.txt">CVE-2026-14456</a>.
-The existing Docker CI job scans its actual image&#39;s OS packages independently
-of <code>govulncheck</code>, using a checksum-verified Trivy release and a fresh vulnerability
-database. HIGH/CRITICAL findings fail the job without advisory exclusions; its
-JSON report is retained as an artifact. Update the scanner version and checksum
-together after reviewing the official release. CI and release image builds bypass
-the runtime stage&#39;s cache so the APK upgrade runs even when the base tag is unchanged.
-The exact final release candidate image must also pass an OS scan before promotion.
-MQLite&#39;s static Go binary does not link these system OpenSSL libraries; that does not justify
-shipping avoidable vulnerable runtime packages.</p>
+Because <code>mqlite</code> compiles as a fully static pure-Go binary (<code>CGO_ENABLED=0</code>),
+the runtime image uses <code>FROM scratch</code> and ships zero OS userland, shell, libc,
+or package manager. Only the static binary, TLS CA certificates
+(<code>/etc/ssl/certs/ca-certificates.crt</code>), IANA timezone data
+(<code>/usr/share/zoneinfo</code>), licenses/notices, and writable <code>/data</code> and <code>/tmp</code>
+directories are copied from the builder stage. The Docker CI and release image
+gates enforce three independent checks on every multi-platform candidate
+(<code>linux/amd64</code> and <code>linux/arm64</code>):</p>
+<ol>
+<li><code>govulncheck -mode=binary</code> scans the compiled static binary during the build
+stage with symbols retained (<code>-ldflags &quot;-w&quot;</code>).</li>
+<li><code>.github/scripts/image_candidate.py</code> audits every OCI layer against a strict
+minimal <code>scratch</code> allowlist (rejecting any unexpected file, directory,
+device/FIFO, whiteout, or link escaping <code>/usr/share/zoneinfo</code>).</li>
+<li>A checksum-verified Trivy release (<code>--scanners vuln --pkg-types os --severity HIGH,CRITICAL</code>) scans each exported platform archive against a
+fresh vulnerability database, verifying the exact <code>ImageID</code>, <code>DiffIDs</code>, and
+platform metadata, rejecting any detected OS userland or OS package
+inventory, and failing on any HIGH/CRITICAL finding without advisory
+exclusions. (This OS-package Trivy gate plus the Go <code>govulncheck -mode=binary</code>
+gate and OCI layer allowlist are distinct bounded checks — not a blanket
+claim of zero findings across every external component or severity.) Update
+the scanner version and checksum together after reviewing the official
+release. CI and release image builds bypass the runtime stage&#39;s cache and
+pull fresh builder inputs so CA certificates and Go toolchain security
+patches stay current.</li>
+</ol>
 <h2 id="how-the-freeze-is-enforced">How the freeze is enforced</h2>
 <ol>
 <li><strong><code>.github/dependabot.yml</code></strong> ignores <code>modernc.org/sqlite &gt;=1.36.2</code> and

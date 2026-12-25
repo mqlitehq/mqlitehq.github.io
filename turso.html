@@ -47,14 +47,19 @@
   </div>
 </div></nav>
 <div class="wrap">
-  <div class="stamp"><a class="document-label" href="turso.html" aria-current="page">Turso / libSQL</a> · Source: <a href="https://github.com/mqlitehq/mqlite/blob/main/docs/turso.md">mqlite main · docs/turso.md</a> — source v0.4.3 with unreleased changes. Latest supported release: <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3">v0.4.3</a>. These docs track main; use the linked release for published artifacts.</div>
+  <div class="stamp"><a class="document-label" href="turso.html" aria-current="page">Turso / libSQL</a> · Source: <a href="https://github.com/mqlitehq/mqlite/blob/main/docs/turso.md">mqlite main · docs/turso.md</a> — source v0.4.4. Latest supported release: <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4</a>. These docs track main; use the linked release for published artifacts.</div>
   <main class="prose">
 <h1 id="turso--libsql-concurrency--embedded-replicas-mqlite-4">Turso / libSQL: concurrency &amp; embedded replicas (MQLITE-4)</h1>
-<p>This guide covers released v0.4.3 behavior and follows <code>main</code> for later
-documentation corrections. Use the <a href="https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md">v0.4.3 Turso guide</a>
-for the exact release snapshot. For an installed
-v0.4.2 release, use the <a href="https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md">Turso guide at that tag</a>;
-see <a href="https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md">CHANGELOG.md</a> for version-specific behavior changes.</p>
+<p>This guide documents the v0.4.4 release target on <code>main</code> (including four-tier
+write admission, <code>503 unavailable</code> / <code>ErrUnavailable</code> classification, 1-RTT
+fast paths, write-group coalescing, bounded remote Peek-Lock batching, and
+per-member expired-lease isolation in the managed Go <code>Receiver</code>). Use the
+<a href="https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/turso.md">v0.4.4 Turso guide</a>
+for the v0.4.4 snapshot once tagged, the
+<a href="https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md">v0.4.3 Turso guide</a>
+for an installed v0.4.3 broker, or the
+<a href="https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md">v0.4.2 Turso guide</a>
+for v0.4.2; see <a href="https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md">CHANGELOG.md</a> for version-specific changes.</p>
 <p>MQLite runs the same engine on a local SQLite file or a remote
 <a href="https://turso.tech">Turso</a>/libSQL database — set <code>MQLITE_DB=libsql://&lt;db&gt;.turso.io</code>
 (+ <code>MQLITE_DB_AUTH_TOKEN</code>). The remote path is <strong>CGO-free</strong>: it speaks Hrana over
@@ -138,7 +143,105 @@ database. What differs between storage modes is the connection pool:</p>
 </tbody></table>
 <p>A small remote pool is safe within that one MQLite process because the Turso
 primary serializes writes across its connections; this does not make two brokers
-or embedded <code>Engine</code> instances safe. On <code>libsql://</code>, a lease is one ordinary
+or embedded <code>Engine</code> instances safe. In v0.4.4+ (not present in v0.4.3),
+mutations inside one remote <code>Engine</code> are admitted through a four-tier bounded
+single-writer FIFO (<code>renew &gt; urgent &gt; normal &gt; background</code>, default waiter cap
+<code>1024</code>) so concurrent callers do not collide with each other on <code>SQLITE_BUSY</code>
+across HTTP round trips while ordinary read snapshots (<code>Peek</code>, <code>Stats</code>,
+<code>Observe</code>, <code>ListSubscriptionsWithOptions</code>, and read-only empty-queue/maintenance
+probes) stay off the write queue on the remaining pool connections. Over
+<code>libsql://</code> (HTTP Hrana) in v0.4.4+:</p>
+<ul>
+<li><strong>Idle maintenance and empty <code>Receive</code> polls</strong> (including managed <code>Receiver</code>
+polls with <code>AttemptID</code>) run an indexed read-only storage probe first and
+acquire no write permit when nothing is due or claimable.</li>
+<li><strong>Single-operation 1-RTT write fast paths</strong> execute fenced single-statement
+<code>INSERT ... SELECT ... RETURNING</code> for direct-queue and topic <code>SendOne</code> /
+<code>Schedule</code> (covering single- and multi-subscription fan-out up to <code>32</code> active
+subscriptions with non-time-dependent filters, per-subscription TTL ceilings,
+and ordering modes), 1-RTT read-only roster fences for 0-match filtered topic
+publishes (zero write permits), per-address singleflight read-pool route
+warm-up for cold bursts, 1-RTT transactional Hrana batches for single-target
+<code>dedup_window_ms &gt; 0</code> sends and <code>Complete</code>, and 1-RTT fenced
+<code>UPDATE ... RETURNING</code> for single-message <code>PeekLock</code> claims; any cached
+metadata or roster drift returns zero rows and falls back cleanly to <code>inTx</code>.</li>
+<li><strong>Bounded remote Peek-Lock batch <code>Receive</code></strong> (with or without
+<code>receive_attempt_id</code>, both send-first and parked notification wakeups):
+keep the client RPC, storage read probe, storage write batch, and wake branch
+distinct:<ul>
+<li>One client <code>Receive</code> request for <code>max_messages == 1</code> (or <code>strict_fifo</code>)
+waking from a local notification attempts the 1-RTT storage write directly
+without an extra read probe; if another consumer won the message, it probes
+the read pool and re-parks without opening a write transaction.</li>
+<li>One client <code>Receive</code> request for <code>max_messages &gt;= 2</code> (whether send-first or
+waking from a notification) runs one read-only storage probe to count
+claimable active messages and check any live <code>receive_attempt_id</code>, followed
+by one transactional Hrana write batch claiming up to <code>min(max_messages, active_count, 16)</code> messages (within the worst-case response-size budget) in
+a single storage write round trip — at most two storage round trips total
+after wakeup.</li>
+<li>Requests with <code>max_messages &gt; 16</code> (<code>max_messages</code> allows up to 256) return
+at most 16 messages per remote Peek-Lock round trip instead of falling back
+to an <code>O(max * RTT)</code> interactive transaction that stalls the remote writer
+and can expire early leases before returning; callers loop for remaining
+messages. Existing Peek-Lock <code>receive_attempt_id</code> retries also use a single
+remote write round trip after the read probe (concurrent retries sharing the
+same <code>(queue, receive_attempt_id)</code> coalesce behind one leader write and
+verify/replay the live batch in parallel on the read pool): while every saved
+lease is still validly owned at return time, that round trip replays the
+exact original tokens and deadlines (or the live renewed deadline if a <code>Renew</code>
+already extended past the original deadline) without claiming new work; once
+any saved lease expires (including across the storage round trip itself),
+settles, or loses ownership, it atomically clears the stale attempt row
+(leaving any other still-live leases untouched) and claims a fresh bounded
+batch (up to 16) under the same <code>receive_attempt_id</code>. Remote <code>ReceiveDeferred</code>
+(<code>Pick</code>) likewise locks up to 16 unique positive sequence numbers in one
+transactional Hrana pipeline round trip instead of per-message sequential
+transactions. Before returning any Peek-Lock response (engine or HTTP <code>200</code>),
+the broker verifies every returned <code>locked_until_ms</code> is strictly greater than
+the current broker clock / <code>X-Mqlite-Server-Time-Ms</code>: if only a subset of a
+committed batch expired, it preserves and returns the still-live members and
+runs a best-effort atomic CAS revert (<code>WHERE state=&#39;locked&#39; AND lock_token=?</code>)
+on freshly minted unreturned expired tokens; if all freshly committed leases
+expired before return, it runs that same CAS revert and returns
+<code>ErrOutcomeUnknown</code> (<code>503 outcome_unknown</code>) on remote stores or <code>500 internal</code>
+on local stores — never <code>ErrUnavailable</code> (<code>503 unavailable</code>), which remains
+strictly reserved for provably uncommitted writes. Only a lowered response-size budget
+too small for two worst-case messages, a <code>ReceiveAndDelete</code> call, or a
+legacy/fallback replay uses the interactive transactional path (and any
+fallback that clears a stale Peek-Lock attempt re-enters the bounded 1-RTT
+claim path rather than running an <code>O(max * RTT)</code> interactive loop).</li>
+</ul>
+</li>
+<li><strong>Pending write-group coalescing</strong> merges compatible queued <code>RenewBatch</code> calls
+and queued fenced <code>SendOne</code> / <code>Schedule</code> calls — including direct queues,
+single/multi-subscription topic fan-out, and dedup-enabled sends — as
+independent <code>execute</code> or transactional <code>batch</code> operations plus inline <code>close</code>
+in one <code>/v2/pipeline</code> POST, with zero delay when the writer is idle and
+per-caller error, dedup-conflict, and cancellation isolation. Within the
+bounded pipeline window, remote send latency and write round trips stay
+sub-linear with concurrency rather than scaling as <code>O(N * RTT)</code>.</li>
+<li><strong>Backpressure and confirmed pre-COMMIT contention</strong> (v0.4.4+)
+surface as <code>ErrUnavailable</code> (HTTP <code>503 unavailable</code> with <code>Retry-After: 1</code>),
+distinct from <code>ErrOutcomeUnknown</code> (HTTP <code>503 outcome_unknown</code> when a write may
+have committed).</li>
+<li><strong>Auto-renew pressure and final-attempt expiry under sustained high RTT:</strong>
+when measured RTT approaches or exceeds half of the remaining lock duration,
+managed <code>Receiver</code> auto-renew schedules the next renewal immediately
+(<code>delay == 0</code>) to preserve lease ownership. That self-throttles each
+individual message to at most <code>1/RTT</code> and returns to ~1/3-lease pacing as soon
+as RTT recovers, but throttling is <strong>per-message</strong>: <code>N</code> concurrent in-flight
+messages on a short lease can still generate up to <code>N/RTT</code> renewal requests
+against the single remote writer (partially mitigated by <code>RenewBatch</code>
+coalescing, with no global client-side renewal rate cap). If a delivery&#39;s
+lease expires in transit or before handler dispatch / initial confirmation
+completes, the managed <code>Receiver</code> drops that expired member rather than
+running the handler with an expired lock; on a queue with <code>MaxDeliveryCount=1</code>
+(or on a message&#39;s final delivery attempt), that expired attempt can therefore
+move to the DLQ without executing the handler. On remote Turso/libSQL
+deployments, keep <code>LockDuration</code> comfortably above peak expected RTT (for
+example <code>10–30 s</code> rather than the <code>1 s</code> minimum).</li>
+</ul>
+<p>On <code>libsql://</code>, a lease is one ordinary
 operation or one complete transaction. Returning the lease discards its logical
 Hrana connection before it can enter an idle slot or be handed directly to a
 waiting caller; this does <strong>not</strong> tear down the shared HTTP transport or its
@@ -296,11 +399,13 @@ read-your-writes semantics, the Go 1.21 floor and every supported release target
 <h2 id="validation-status">Validation status</h2>
 <figure class="concept-diagram explanatory-figure" data-explanatory-figure="validation" aria-labelledby="explanatory-validation-caption">
 <figcaption id="explanatory-validation-caption">Turso validation lanes and their entry points</figcaption>
-<div class="explanatory-viewport" role="region" tabindex="0" aria-label="Turso validation lanes and their entry points" style="overflow-x:auto;padding:1rem;border:1px solid var(--line, #777);border-radius:8px"><table style="width:100%;min-width:760px;border-collapse:collapse"><thead><tr><th scope="col">Lane</th><th scope="col">Run conditions</th><th scope="col">Entry point</th><th scope="col">Coverage</th></tr></thead><tbody><tr><th scope="row">Hermetic</th><td>Always, including CI</td><td><code style="white-space:nowrap">engine/storage_test.go</code></td><td>Connection-error retry classifier</td></tr><tr><th scope="row">Live</th><td>Credentials-gated, nightly</td><td><code style="white-space:nowrap">engine/turso_test.go</code></td><td>Full lifecycle against real Turso</td></tr></tbody></table></div>
+<div class="explanatory-viewport" role="region" tabindex="0" aria-label="Turso validation lanes and their entry points" style="overflow-x:auto;padding:1rem;border:1px solid var(--line, #777);border-radius:8px"><table style="width:100%;min-width:760px;border-collapse:collapse"><thead><tr><th scope="col">Lane</th><th scope="col">Run conditions</th><th scope="col">Entry point</th><th scope="col">Coverage</th></tr></thead><tbody><tr><th scope="row">Hermetic</th><td>Always, including CI</td><td><code style="white-space:nowrap">engine/storage_test.go</code></td><td>Connection-error retry classifier, sub-linear concurrency scaling, and local-vs-HTTP-Hrana semantic parity</td></tr><tr><th scope="row">Live</th><td>Credentials-gated, nightly</td><td><code style="white-space:nowrap">engine/turso_test.go</code></td><td>Full lifecycle and multi-subscription fan-out against real Turso</td></tr></tbody></table></div>
 <p class="diagram-hint">On narrow screens, scroll inside the table or focus it and use the arrow keys.</p>
 <details class="diagram-source"><summary>View the original English text figure</summary>
-<pre><code>hermetic (always, in CI)   engine/storage_test.go    conn-error retry classifier
-live  (creds-gated, nightly) engine/turso_test.go     full lifecycle vs real Turso
+<pre><code>hermetic (always, in CI)     engine/storage_test.go    conn-error retry classifier,
+                                                       sub-linear concurrency scaling,
+                                                       local-vs-HTTP-Hrana semantic parity
+live  (creds-gated, nightly) engine/turso_test.go      full lifecycle &amp; multi-sub fan-out vs real Turso
 </code></pre>
 </details>
 </figure>

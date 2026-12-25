@@ -1,6 +1,6 @@
 # 示例
 
-这些示例介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 示例](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/examples.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的示例](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/examples.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。
+这些示例覆盖 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 示例](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/examples.md)，已安装的 v0.4.3 发行版请见 [v0.4.3 示例](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/examples.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的示例](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/examples.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。
 
 经认证的生产者/消费者凭据、Go SDK 密钥管理、控制台和 MCP 流程，参见[访问密钥](access-keys.md)（v0.3.1 及更新版本）。
 
@@ -122,7 +122,7 @@ func main() {
 
 通过 HTTP 连接运行中的 broker。`Receiver` 运行托管消费循环：返回 `nil` → Complete，返回错误 → Abandon（低于最大次数时重投，最后一次尝试失败则进入 DLQ），并提供自动续锁和可配置并发。
 
-本例核心调用也适用于 MQLite Remote Client for Go，即仅标准库、仅远程的配套模块。安装 `github.com/mqlitehq/mqlite-go@v0.1.2`，将导入改为 `mqlite "github.com/mqlitehq/mqlite-go"`。它的源码下限为 Go 1.13。同一应用还需要嵌入式、`Observe` 或托管访问密钥管理时，使用下面展示的主模块。
+本例核心调用也适用于 MQLite Remote Client for Go，即仅标准库、仅远程的配套模块。安装 `github.com/mqlitehq/mqlite-go@v0.1.3`，将导入改为 `mqlite "github.com/mqlitehq/mqlite-go"`。它的源码下限为 Go 1.13。同一应用还需要嵌入式、`Observe` 或托管访问密钥管理时，使用下面展示的主模块。
 
 ```go
 package main
@@ -169,7 +169,7 @@ func process(ctx context.Context, body []byte) error {
 }
 ```
 
-`WithAutoRenew` 保持当前交付尝试有效，不消耗另一次 `delivery_count`。每次成功续锁保留“现有租约截止时间”和 broker 新计算的 `now + lock_duration` 候选值中的较晚者（受固定订阅到期时间限制），而不是给旧截止时间叠加时长。请求必须在现有租约到期前到达，且不能延长消息 TTL 或固定订阅寿命。已知租约仍留有时间时，Receiver 会重试瞬时续锁失败。前一响应测得往返开销不可忽略时，它会提前发起，为保守的本地截止时间留下传输余量。若精确确认的租约短于最小安全节奏，或续锁被拒绝、无法在该截止时间前确认，它会取消单条 处理函数 context，并跳过该陈旧交付的 Complete/Abandon。Handler 必须遵守 `ctx.Done()` 且保持幂等：失锁后其他消费者可能收到消息。完全相同的 Complete 和 Abandon 请求共用五秒结算总预算，包括首次请求和回执丢失后的重放；broker 结算回执使重放安全。Broker 或中间层返回 HTTP 499 时，只要 Receiver 自身 context 仍有效，就会使用相同 Receive 尝试 ID 重试。若代理移除两个 broker 时间头，`WithErrorHandler` 会收到一次时钟降级诊断。
+`WithAutoRenew` 保持当前交付尝试有效，不消耗另一次 `delivery_count`。每次成功续锁保留“现有租约截止时间”和 broker 新计算的 `now + lock_duration` 候选值中的较晚者（受固定订阅到期时间限制），而不是给旧截止时间叠加时长。请求必须在现有租约到期前到达，且不能延长消息 TTL 或固定订阅寿命。已知租约仍留有时间时，Receiver 会重试瞬时续锁失败。前一响应测得往返开销不可忽略时，它会提前发起，为保守的本地截止时间留下传输余量。若精确确认的租约短于最小安全节奏，或续锁被拒绝、无法在该截止时间前确认，它会取消单条 处理函数 context，并跳过该陈旧交付的 Complete/Abandon。Handler 必须遵守 `ctx.Done()` 且保持幂等：失锁后其他消费者可能收到消息。完全相同的 Complete 和 Abandon 请求从处理函数返回起共用 30 秒确认总预算，包含续锁交接、首次请求、回执丢失后的重放以及退避等待。单次请求最多耗时十五秒，并受剩余总预算限制；broker 的精确结算回执使重放安全，无需再次调用处理函数。瞬时确认重试耗尽后会以 `ErrOutcomeUnknown` 报告给 `WithErrorHandler`，并保留最终根因供 `errors.Is`/`errors.As` 检查。启用自动续锁时，心跳也会在该有界确认窗口内继续运行，且取消 `Run` 仍会等待正在返回的处理函数完成终结确认。Broker 或中间层返回 HTTP 499 时，只要 Receiver 自身 context 仍有效，就会使用相同 Receive 尝试 ID 重试。若代理移除两个 broker 时间头，`WithErrorHandler` 会收到一次时钟降级诊断。
 
 ## 4. 主题订阅生命周期
 

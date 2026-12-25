@@ -4,7 +4,7 @@ MQLite 将 `go.mod` 的最低版本固定为 **`go 1.21`**，使 SDK 仍可直�
 
 ## 仅远程访问的配套模块
 
-只调用 broker 的应用可以改用官方的 [MQLite Remote Client for Go](https://github.com/mqlitehq/mqlite-go)。其模块路径仍为 `github.com/mqlitehq/mqlite-go`；已发布版本 `v0.1.2` 的源码最低要求是 Go 1.13，且仅使用标准库，因此不会链接嵌入式引擎、SQLite、libSQL/Turso 或 CGO。
+只调用 broker 的应用可以改用官方的 [MQLite Remote Client for Go](https://github.com/mqlitehq/mqlite-go)。其模块路径仍为 `github.com/mqlitehq/mqlite-go`；版本 `v0.1.3`（与 `v0.1.2` 一样）的源码最低要求是 Go 1.13，且仅使用标准库，因此不会链接嵌入式引擎、SQLite、libSQL/Turso 或 CGO。
 较低的最低版本是兼容性承诺，并不建议在生产环境运行已停止维护的工具链：应尽可能使用仍受支持的 Go 版本构建。应用需要嵌入式模式、事务发件箱（transactional outbox）、规范化观测数据解码或托管访问密钥管理时，应使用本主模块。
 
 ## 最低版本限制锁定了哪些依赖
@@ -39,7 +39,11 @@ HTTP v2 传输及其协议／结果辅助代码，在 `internal/libsqlcompat` �
 
 Go 漏洞扫描并不覆盖全部原生 SQLite 缺陷。SQLite 的 [WAL-reset 问题](https://www.sqlite.org/wal.html#the_wal_reset_bug) 会影响较旧的 SQLite 版本，触发条件是多个连接并发写入同一个 WAL 数据库或对其执行 checkpoint。MQLite 将本地写入和 checkpoint 串行安排在一个 SQL 连接上。另一个本地连接使用 SQLite `mode=ro` 和 `query_only` 进行观测读取，因此无法写入或执行 checkpoint。外部备份连接必须保持只读，绝不能对正在使用的数据库文件启动另一个写入者或 checkpoint 执行者。[运维手册](operations.md#consistent-backups) 保留了这一限制。更改连接模型前，应审阅原生引擎的安全公告。
 
-容器操作系统软件包与 Go 依赖属于不同的安全边界。运行时镜像会先在受支持的 Alpine 分支内升级已安装的 APK 软件包，再添加证书和时区数据。受支持的基础镜像标签也可能包含较旧软件包：Alpine 3.24.1 包含 OpenSSL 3.5.7，而其软件仓库提供了修复 [CVE-2026-14456](https://openssl-library.org/news/secadv/20260813.txt) 的 3.5.8 补丁。现有 Docker CI 任务使用经过校验和验证的 Trivy 发行版和最新漏洞数据库，独立于 `govulncheck` 扫描实际镜像中的操作系统软件包。HIGH/CRITICAL 漏洞会使任务失败，不排除任何安全公告；JSON 报告作为 artifact 保留。更新扫描器时，应先审阅官方发行说明，再同时更新版本和校验和。CI 与发布镜像构建均绕过运行时阶段缓存，确保即使基础标签未变也会执行 APK 升级。最终发布候选的确切镜像在晋级前也必须通过操作系统扫描。MQLite 的静态 Go 二进制并不链接这些系统 OpenSSL 库，但这不能作为发布可避免的运行时漏洞软件包的理由。
+容器操作系统软件包与 Go 依赖属于不同的安全边界。由于 `mqlite` 编译为完全静态的纯 Go 二进制（`CGO_ENABLED=0`），运行时镜像使用 `FROM scratch`，不包含任何操作系统用户态、shell、libc 或包管理器。镜像仅从构建阶段复制静态二进制、TLS CA 证书（`/etc/ssl/certs/ca-certificates.crt`）、IANA 时区数据（`/usr/share/zoneinfo`）、许可证/声明以及可写的 `/data` 和 `/tmp` 目录。Docker CI 与发布镜像门禁对每个多平台候选镜像（`linux/amd64` 与 `linux/arm64`）强制执行三项独立检查：
+
+1. 构建阶段使用 `govulncheck -mode=binary` 扫描保留符号（`-ldflags "-w"`）的已编译静态二进制。
+2. `.github/scripts/image_candidate.py` 按严格的极简 `scratch` 白名单审计每个 OCI 层（拒绝任何预期之外的文件、目录、设备/FIFO、whiteout 或逃逸 `/usr/share/zoneinfo` 的符号链接）。
+3. 经校验和验证的 Trivy 发行版（`--scanners vuln --pkg-types os --severity HIGH,CRITICAL`）使用最新漏洞数据库扫描每个导出的平台归档，校验精确的 `ImageID`、`DiffIDs` 和平台元数据，拒绝任何检测到的操作系统用户态或操作系统软件包清单，且一旦出现 HIGH/CRITICAL 发现即判定失败，不排除任何安全公告。（这项操作系统软件包 Trivy 门禁连同 Go `govulncheck -mode=binary` 门禁及 OCI 层白名单，均为各自独立的有界检查，并不构成对所有外部组件或全部严重级别均零发现的笼统承诺。）更新扫描器时，应先审阅官方发行说明，再同时更新版本和校验和。CI 与发布镜像构建均绕过运行时阶段缓存并拉取最新构建器输入，确保 CA 证书与 Go 工具链安全补丁保持最新。
 
 ## 如何强制执行版本锁定
 

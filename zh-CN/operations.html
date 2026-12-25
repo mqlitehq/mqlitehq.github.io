@@ -47,15 +47,14 @@
   </div>
 </div></nav>
 <div class="wrap">
-  <div class="stamp">来源：<a href="https://github.com/mqlitehq/mqlite/blob/main/docs/operations.md">mqlite main · docs/operations.md</a> — 源码 v0.4.3（含未发布变更）。最新受支持版本：<a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3">v0.4.3</a>。本文档跟随 main；使用已发布产物时，请查阅对应版本的文档。</div>
+  <div class="stamp">来源：<a href="https://github.com/mqlitehq/mqlite/blob/main/docs/operations.md">mqlite main · docs/operations.md</a> — 源码 v0.4.4。最新受支持版本：<a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4</a>。本文档跟随 main；使用已发布产物时，请查阅对应版本的文档。</div>
   <main class="prose">
 <h1 id="production-operations">生产运维</h1>
-<p>本手册介绍已发布 v0.4.3 的行为（端口 6754，schema token 7），并跟随 <code>main</code> 进行后续文档修订。准确发布快照见 <a href="https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/operations.md">v0.4.3 运维手册</a>。
-运行已安装的 v0.4.2 二进制时，请使用<a href="https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/operations.md">对应版本运维手册</a>。
+<p>本手册记录 <code>main</code> 上面向 v0.4.4 发布目标的行为（端口 6754，schema token 7）。打标签后的 v0.4.4 准确快照见 <a href="https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/operations.md">v0.4.4 运维手册</a>，已安装的 v0.4.3 broker 请见 <a href="https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/operations.md">v0.4.3 运维手册</a>，或使用对应已安装二进制的 <a href="https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/operations.md">v0.4.2 运维手册</a>。
 尤其是，下述保留租约的启动与本地维护、协同 broker 关停，以及调整后的托管 Receiver 行为
-均包含在 v0.4.3 中；参见 <a href="https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md">CHANGELOG.md</a>。
+均包含在 v0.4.3 及后续版本中；参见 <a href="https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md">CHANGELOG.md</a>。
 v0.3.3 已撤回且不受支持；其公开产物和准确镜像仅供取证或兼容性检查，不得部署。
-v0.4.3 保留 v0.4.0 对 v0.3.3 的撤回声明。
+v0.4.4 保留 v0.4.0 对 v0.3.3 的撤回声明。
 从 v0.3.2 或其他 schema-5 版本升级时，必须按下述流程使用全新数据库。
 运行时管理的访问密钥要求 v0.3.1；v0.3.0 只支持配置 token。
 统一的 <code>Observe</code> 与已配置的监控凭据要求 v0.3.2。
@@ -130,9 +129,10 @@ v0.3.2 提供完整、仅含 active 项的 <code>ListSubscriptions</code> 操作
 和容量限制。使用有代表性的数据测量恢复耗时。
 仅有备份命令成功，不等于完成恢复测试。</p>
 <h2 id="graceful-broker-shutdown">Broker 优雅关停</h2>
-<p>下面的协同关停和保留租约的重启契约要求 v0.4.3；已安装的 v0.4.2 broker
+<p>下面的协同关停和保留租约的重启契约要求 v0.4.3 或更高版本；已安装的 v0.4.2 broker
 不提供这些保证。它也不会排空应用消费者。取消 <code>Receiver.Run</code> 会取消在途处理函数的上下文。
-<code>Run</code> 仍会等待处理函数与结算返回，但不会在取消前给予处理函数自然完成的宽限期。
+<code>Run</code> 仍会等待处理函数、续锁关停与结算返回，包括在每个处理函数返回后最多 30 秒的终结确认。
+它不会在取消前给予处理函数自然完成的宽限期；忽略上下文的回调或传输层可能会等待更久。
 被中断的投递可能消耗投递机会，或在达到配置上限时进入 DLQ。
 计划停止消费者且必须完成其工作时，应先在应用层停止新工作并排空，再取消消费者。</p>
 <p><code>mqlite serve</code> 将首个 SIGINT 或 SIGTERM 视为优雅关停请求。
@@ -156,8 +156,7 @@ v0.3.2 提供完整、仅含 active 项的 <code>ListSubscriptions</code> 操作
 锁时长和部署宽限期应确保计划重启通常能在剩余租期内完成。
 测量从停止旧 broker 到新 listener 就绪的完整间隔，包含数据库打开和 schema 检查。
 默认租约为 30 秒；实测远程存储重启及续锁／结算延迟需要更多余量时，应配置更长租约。
-托管 Go 客户端的续锁与结算重试预算也有上限：Complete/Abandon 终结结算清理的总预算
-最多五秒，包含首次请求和所有重放。因此，在租约到期前恢复是保住特定处理函数结算的必要条件，
+托管 Go 客户端的续锁与结算重试预算也有上限：Complete/Abandon 终结确认从处理函数返回起最多拥有 30 秒总预算，包含续锁交接、首次请求、全部重放及退避等待，且单次结算请求最多十五秒。确认过程复用相同的队列、序号、token、操作与参数，不会重新执行处理函数。瞬时确认重试耗尽后会通过 <code>WithErrorHandler</code> 报告 <code>ErrOutcomeUnknown</code>，并保留最终根因供 <code>errors.Is</code>/<code>errors.As</code> 检查。若预算在等待处理阶段心跳结束时耗尽，则不会发出新的结算请求；在任何结算请求发出前的超时并不意味着结算结果未知。像 <code>ErrLockLost</code> 这类确定性错误会原样报告且不重试；永久性错误也会停止 <code>Run</code>。该预算本身不会延长租约（启用自动续锁时，心跳会在同一有界确认阶段内继续运行）；精确保留的回执可以在原租约到期后确认此前已提交的效果，而产生新效果仍需要有效 token。因此，在租约到期前恢复是保住特定处理函数结算的必要条件，
 但不是充分条件；重试预算耗尽后，不会在 broker 稍后恢复时自动继续。
 持有有效 token 也不能保证外部副作用只发生一次。</p>
 <p>停机 broker 的数据库可以由本地 CLI 检查或维护命令打开，而不撤销尚未到期的投递：
@@ -199,7 +198,7 @@ Kubernetes 常见默认终止宽限期是 30 秒，最坏 HTTP 排空结束后�
 应配置至少 40 秒，实测远程存储关闭需要更多时间时还应增加。
 Turso/libSQL 替换仍须保持单活，先停再启；这些关停行为不意味着重叠运行 broker 就安全。</p>
 <h2 id="consumer-stops-and-host-interruptions">消费者停止与主机中断</h2>
-<p>这些边界描述已发布 v0.4.3 与两个 Go 客户端的托管 <code>Receiver.Run</code>。
+<p>这些边界描述 v0.4.4（及 v0.4.3）与两个 Go 客户端的托管 <code>Receiver.Run</code>。
 SDK 不会安装进程信号处理器。宿主应用决定 SIGINT/SIGTERM、stdin EOF 和平台宽限期
 如何影响其上下文；<code>Consumer.Shutdown</code> 以及先停止准入、再排空的 API 均未实现。
 Ctrl-D 通常产生 stdin EOF，不是进程信号，也不会自动取消上下文；<code>mqlite serve</code> 不读取 stdin。</p>
@@ -220,7 +219,7 @@ Ctrl-D 通常产生 stdin EOF，不是进程信号，也不会自动取消上下
 </tr>
 <tr>
 <td>应用取消 <code>Run</code></td>
-<td>Receive 重试停止，处理函数／续锁上下文立即取消。<code>Run</code> 仍等待工作器和清理结束。处理函数返回 <code>nil</code> 请求 Complete；返回非 nil 请求在新上下文中执行最多五秒的 Abandon，除非最终续锁失败已使结算不安全。取消不会给处理函数宽限期。</td>
+<td>Receive 重试、处理函数上下文以及处理阶段心跳立即取消。<code>Run</code> 仍会等待工作器以及有界终结确认结束（从处理函数返回起最多 30 秒，单次结算请求最多十五秒）。已进入结算阶段的自动续锁投递会在该确认预算内保持心跳。取消不会给处理函数宽限期。</td>
 </tr>
 <tr>
 <td>处理函数、错误回调或自定义传输忽略取消</td>
@@ -391,6 +390,12 @@ TTL 和保留时钟仍然生效。</li>
 进行这种降级前，停止新领取，排空并结算在途工作（或等待所有租约到期），
 并确认每个队列都报告 <code>locked=0</code>。
 维护窗口仍有有效 token 时，不要用旧版本地 CLI 检查数据库或执行 vacuum。</p>
+<p>分块 <code>ReceiveAndDelete + AttemptID</code> 回执（在 v0.4.4 中引入，schema token 仍为 <code>7</code>）会在完整序列化回执超过 <code>4,500,000</code> 字节时写入——既包括多消息本地 SQLite 批次（例如四条 1 MiB 消息），也包括远程存储上的超大单条消息。虽然 <code>schemaVersion</code> 仍为 <code>7</code> 且 v0.4.3 二进制仍能打开该数据库，但较旧的 v0.4.3 解码器期望直接读取消息数组，无法重放分块清单（<code>invalid response</code>）。从写入分块回执的构建版本降级回 v0.4.3 之前：</p>
+<ol>
+<li>暂停可能发出足以触发分块回执的新 <code>ReceiveAndDelete + AttemptID</code> 调用的流量。</li>
+<li>保持新版实例运行，在其有效窗口内核对并结清所有在途或结果不确定的 <code>AttemptID</code>（仅等待 TTL 到期会丢弃回执，无法恢复未确认的响应）。</li>
+<li>仅在所有待处理的 <code>AttemptID</code> 重放都结算完成后，再切换至 v0.4.3 二进制。</li>
+</ol>
 <p>从 <strong>v0.3.0、v0.3.1、v0.3.2 或已撤回的 v0.3.3 切换到 v0.4.0</strong> 时，
 schema 从 <strong>5 → 7</strong>，端口 <strong>6754</strong> 不变。
 持久化队列生命周期、固定订阅到期列及索引使数据库不兼容；没有原地迁移。

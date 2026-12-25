@@ -47,7 +47,7 @@
   </div>
 </div></nav>
 <div class="wrap">
-  <div class="stamp">Source: <a href="https://github.com/mqlitehq/mqlite/blob/main/docs/api-reference.md">mqlite main · docs/api-reference.md</a> — source v0.4.3 with unreleased changes. Latest supported release: <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3">v0.4.3</a>. These docs track main; use the linked release for published artifacts.</div>
+  <div class="stamp">Source: <a href="https://github.com/mqlitehq/mqlite/blob/main/docs/api-reference.md">mqlite main · docs/api-reference.md</a> — source v0.4.4. Latest supported release: <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4</a>. These docs track main; use the linked release for published artifacts.</div>
   <main class="prose">
 <h1 id="mqlite-http-api-reference">mqlite HTTP API reference</h1>
 <p>The broker speaks <strong>Connect-style JSON over HTTP</strong>. Every operation is a single
@@ -55,15 +55,20 @@
 construction. This document is generated from the wire contract in
 <a href="https://github.com/mqlitehq/mqlite/blob/main/wire/wire.go"><code>wire/wire.go</code></a> (the single source of truth shared by the broker
 and the Go SDK, so the two can&#39;t drift) and the server&#39;s error mapping.</p>
-<p>This reference documents released v0.4.3 behavior and follows <code>main</code> for later
-documentation corrections. Use the <a href="https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md">v0.4.3 reference</a>
-for the exact release snapshot, or the <a href="https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md">v0.4.2 reference</a>
+<p>This reference documents the v0.4.4 release target on <code>main</code> (see
+<a href="https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md">CHANGELOG.md</a>, including remote write-admission / pre-COMMIT
+<code>503 unavailable</code> classification, <code>X-Mqlite-Server-Elapsed-Ms</code>, bounded remote
+Peek-Lock batching, and updated managed <code>Receiver</code> lease handling). Use the
+<a href="https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/api-reference.md">v0.4.4 reference</a>
+for the v0.4.4 snapshot once tagged, the
+<a href="https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md">v0.4.3 reference</a>
+for an installed v0.4.3 broker, or the
+<a href="https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md">v0.4.2 reference</a>
 for that installed broker. The broker time header, revised Go managed Receiver
 retry and renewal behavior, 1-second through 1-hour queue lock-duration bounds,
-lease-preserving startup, and coordinated shutdown responses documented here
-are included in v0.4.3; see <a href="https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md">CHANGELOG.md</a>. v0.3.3 is withdrawn
-and unsupported; use the documentation in the v0.3.2 tag when working with its
-smaller management surface.</p>
+lease-preserving startup, and coordinated shutdown responses are included in
+v0.4.3 and later. v0.3.3 is withdrawn and unsupported; use the documentation in the
+v0.3.2 tag when working with its smaller management surface.</p>
 <p>Every RPC body must be exactly one non-null JSON object, including operations
 whose request is otherwise empty (<code>{}</code>). Unknown fields and data after that object
 are rejected. Repeated fields retain Go&#39;s <code>encoding/json</code> behavior: later scalar
@@ -91,6 +96,11 @@ responsibility because a generic <code>http.RoundTripper</code> cannot be cloned
 used for lease, TTL, scheduling, and settlement decisions. The managed Go
 client trusts it only on successful broker responses and maps absolute lease
 deadlines onto its local monotonic clock with a conservative transport budget.
+<code>X-Mqlite-Server-Elapsed-Ms</code> is the whole-millisecond lower bound on monotonic
+processing time before that clock stamp. A valid value removes storage and
+long-poll time from clock uncertainty; renewal scheduling and request budgets
+still use the full measured RPC duration. Missing, repeated, malformed or
+excessive elapsed values keep the original full-RTT bound.
 Older clients ignore the additive header. With an older broker, the client can
 use HTTP <code>Date</code> at its one-second precision; a short lower bound dominated by
 that precision uses bounded degraded-clock pacing. Without either header the
@@ -103,7 +113,7 @@ duration outside that range remain readable, but this no-header fallback may
 fail closed when it cannot prove enough lease remains for a very short lease.
 Raw HTTP callers should preserve one time header, map broker time, or synchronize
 clocks.
-CORS-enabled brokers expose this header to browser clients.</li>
+CORS-enabled brokers expose both headers to browser clients.</li>
 <li><strong>Sequence numbers</strong> (<code>seq_number</code>) are broker-assigned integers, strictly increasing
 and <strong>never reused</strong> (they may gap) — <strong>the handle you settle with</strong>, valid only while
 the message lives. You never set them.</li>
@@ -168,7 +178,7 @@ reasonable (they count toward the JSON request you send, not toward the body cap
 <td>internal (see <a href="concepts.html#subscription-filters-expr">concepts.md</a>)</td>
 </tr>
 </tbody></table>
-<p>v0.4.3 applies a 32 MiB serialization-accounting threshold to
+<p>v0.4.3 and later apply a 32 MiB serialization-accounting threshold to
 new Peek, Receive, and ReceiveDeferred batches. The accounting includes message
 bodies, base64 expansion, JSON escaping and metadata. The engine returns the
 message that reaches the threshold, then stops before claiming another one;
@@ -563,7 +573,23 @@ is terminal. Renew and settlement use separate retry policies.</p>
 <code>1</code> receive-and-delete; any other value is <code>400 invalid_argument</code>),
 <code>receive_attempt_id</code> (string, optional idempotency key —
 a Peek-Lock retry replays the same batch while all saved leases remain valid;
-Receive-and-Delete replays its tokenless saved response).</li>
+Receive-and-Delete replays its tokenless saved response).
+On a remote Turso/libSQL broker (v0.4.4+), Peek-Lock <code>Receive</code> uses
+a bounded fast path of up to 16 messages per storage write round trip (with
+one read-only probe first for batch, send-first, or <code>receive_attempt_id</code>
+retry calls, and direct 1-RTT writes for single-message / <code>strict_fifo</code>
+notification wakes). Both fresh claims and retries whose previous saved
+attempt became partially or fully invalidated return at most 16 messages per
+round trip rather than falling back to a multi-round-trip interactive claim
+loop; valid live <code>receive_attempt_id</code> retries replay their saved tokens in
+place without claiming new messages, and the broker re-checks lease expiry
+before returning any Peek-Lock HTTP <code>200</code> response (reclaiming an attempt that
+crossed its deadline in flight, preserving still-live members in partial-expiry
+batches, attempting atomic CAS revert of freshly committed unreturned expired
+tokens, and returning <code>503 outcome_unknown</code> on remote stores or <code>500 internal</code>
+on local stores — never <code>503 unavailable</code> after a committed write — if no live
+leases remain; remote <code>ReceiveDeferred</code> batches up to 16 unique sequence numbers
+per 1-RTT Hrana transaction; see <a href="turso.html">turso.md</a>).</li>
 <li><strong>Response</strong> <code>ReceiveResponse</code>: <code>messages</code> ([Message]) — each carries a
 <code>lock_token</code> to settle with (peek-lock mode).</li>
 </ul>
@@ -700,7 +726,9 @@ it. And <code>ok=true</code> means the lease was live <strong>when the broker&#3
 answer reaches you. The result still has to be mapped, encoded and travel back, so on a very short
 lease it can lapse on the way. Current brokers return <code>X-Mqlite-Server-Time-Ms</code> from the same clock
 as the lease; the managed Receiver combines that observation with local monotonic time and a
-conservative transport budget instead of directly comparing two hosts&#39; wall clocks. It performs a
+conservative transport budget instead of directly comparing two hosts&#39; wall clocks.
+A validated <code>X-Mqlite-Server-Elapsed-Ms</code> excludes processing from clock uncertainty;
+the full RPC duration remains available for renewal timing. It performs a
 bounded synchronous Renew before dispatch when a deadline is unusable, separates renewal cadence
 from the request watchdog, reserves two observed round trips for the next request, and never extends
 a lease merely because the local wall clock falls in a wide uncertainty interval. A confirmed exact
@@ -761,6 +789,11 @@ optional: <code>active</code>/<code>locked</code>/<code>deferred</code>/<code>sc
 default 32, max 1000).</li>
 <li><strong>Response</strong> <code>PeekResponse</code>: <code>messages</code> ([Message], includes <code>state</code> +
 <code>dead_letter_reason</code>/<code>description</code>).</li>
+<li><strong>Concurrency note</strong>: <code>Peek</code> is a diagnostic browse operation. On remote
+libSQL/Turso backends, large multi-message responses may paginate across
+multiple read-only queries (<code>from_seq</code> progression with adaptive halving when
+a provider rejects an oversized response); concurrent consumes and enqueues
+between pages are not isolated to a single atomic point-in-time snapshot.</li>
 </ul>
 <h3 id="stats">Stats</h3>
 <ul>
@@ -940,7 +973,7 @@ Config is <strong>queue-level</strong>: it&#39;s set here, not per <code>Send</c
 <td><code>max_delivery_count</code></td>
 <td>int</td>
 <td><code>10</code></td>
-<td>ordinary delivery-attempt budget. The Nth ordinary Peek-Lock <code>Receive</code> is a usable final attempt; it is dead-lettered with <code>reason=MaxDeliveryCountExceeded</code> only if that locked attempt is abandoned, its lease expires, or it is recovered on startup at <code>delivery_count &gt;= N</code>. <code>ReceiveDeferred</code> increments the count but currently does not use N as an admission check. <code>0</code> → the default of 10.</td>
+<td>ordinary delivery-attempt budget. The Nth ordinary Peek-Lock <code>Receive</code> is a usable final attempt; it is dead-lettered with <code>reason=MaxDeliveryCountExceeded</code> only if that locked attempt is abandoned, its lease expires (including expiry in transit or before handler dispatch / initial confirmation), or it is recovered on startup at <code>delivery_count &gt;= N</code>. <code>ReceiveDeferred</code> increments the count but currently does not use N as an admission check. <code>0</code> → the default of 10.</td>
 </tr>
 <tr>
 <td><code>default_ttl_ms</code></td>
@@ -1379,7 +1412,7 @@ status. A <code>not_found</code> response may add an optional <code>resource</co
 <tr>
 <td>503</td>
 <td><code>unavailable</code></td>
-<td>graceful broker drain fenced a <code>Receive</code> before its first claim round. The response includes <code>Retry-After: 1</code> (also exposed to browser code when CORS is enabled); retry with the <strong>same</strong> <code>receive_attempt_id</code>, because this request may itself be replaying a claim whose earlier response was lost. A long poll that had already completed a confirmed empty round instead wakes with <code>200</code> and an empty <code>messages</code> list.</td>
+<td>temporary broker unavailability where no write was committed (<code>mqlite.ErrUnavailable</code>): graceful broker drain fencing a <code>Receive</code> before its first claim round (v0.4.3+), plus remote write admission backpressure and confirmed pre-COMMIT/pre-execution contention exhaustion (v0.4.4+ — v0.4.3 returned <code>500 internal</code> on exhausted pre-COMMIT contention). The response includes <code>Retry-After: 1</code> (also exposed to browser code when CORS is enabled). Callers may retry with backoff; for <code>Receive</code>, retry with the <strong>same</strong> <code>receive_attempt_id</code>, because this request may itself be replaying a claim whose earlier response was lost. A long poll that had already completed a confirmed empty round instead wakes with <code>200</code> and an empty <code>messages</code> list.</td>
 </tr>
 <tr>
 <td>503</td>
@@ -1397,7 +1430,7 @@ Go SDK treats every HTTP 5xx received for a lifecycle delete as
 <code>ErrOutcomeUnknown</code>, even when its envelope says <code>internal</code>, because an
 intermediary may have generated that response after the broker committed.</p>
 <p>The Go SDK re-exports sentinel errors such as <code>mqlite.ErrLockLost</code>,
-<code>ErrDedupConflict</code>, <code>ErrInvalidArgument</code> and <code>ErrOutcomeUnknown</code>, so <code>errors.Is</code>
+<code>ErrDedupConflict</code>, <code>ErrInvalidArgument</code>, <code>ErrUnavailable</code> and <code>ErrOutcomeUnknown</code>, so <code>errors.Is</code>
 works in both embedded and client mode. An accepted queue or subscription
 deletion is a successful operation even when its typed HTTP result is
 <code>state:&quot;deleting&quot;</code>.</p>

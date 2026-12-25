@@ -47,7 +47,7 @@
   </div>
 </div></nav>
 <div class="wrap">
-  <div class="stamp">Source: <a href="https://github.com/mqlitehq/mqlite/blob/main/docs/deployment.md">mqlite main · docs/deployment.md</a> — source v0.4.3 with unreleased changes. Latest supported release: <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3">v0.4.3</a>. These docs track main; use the linked release for published artifacts.</div>
+  <div class="stamp">Source: <a href="https://github.com/mqlitehq/mqlite/blob/main/docs/deployment.md">mqlite main · docs/deployment.md</a> — source v0.4.4. Latest supported release: <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4</a>. These docs track main; use the linked release for published artifacts.</div>
   <main class="prose">
 <h1 id="deploying-mqlite">Deploying mqlite</h1>
 <p>mqlite is <strong>one pure-Go binary</strong> (or one container image) over <strong>one SQLite file</strong>
@@ -132,10 +132,10 @@ and error reference: <a href="api.html">api-reference.md</a>.</p>
 <h2 id="docker--ghcr">Docker / GHCR</h2>
 <blockquote>
 <p><strong>Version and upgrade compatibility.</strong>
-The published release is <strong>v0.4.3</strong>, with default port <strong>6754</strong> and
-schema token <strong>7</strong>. Its <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3">release page</a>
-contains the platform archives, checksums and qualification limits. The examples
-below use that exact version. v0.3.3 is withdrawn, unsupported, and retracted by
+This source targets <strong>v0.4.4</strong>, with default port <strong>6754</strong> and
+schema token <strong>7</strong>. Confirm its tag, archives, checksums and qualification
+scope on the <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4 release page</a>
+before using the exact v0.4.4 binary or image in these examples. v0.3.3 is withdrawn, unsupported, and retracted by
 v0.4.0 and later; its public assets and exact image remain available for
 forensic or compatibility inspection and must not be deployed.</p>
 <p>v0.4.x cannot open a v0.3.x schema-5 database and no in-place migration exists.
@@ -153,19 +153,19 @@ or update subscriptions and test filters; subscription inventory and deletion
 remain <code>manage</code> operations. Browser root requests that explicitly prefer HTML
 enter the enabled console, while curl and JSON clients retain the discovery
 response. The wire contract is unchanged and no database rebuild is required.</p>
-<p>The published image is multi-arch (amd64 + arm64). To run that version:</p>
-<pre><code class="language-bash"># Published v0.4.3, default port 6754
+<p>The target image is multi-arch (amd64 + arm64); confirm publication before running:</p>
+<pre><code class="language-bash"># v0.4.4 release target, default port 6754
 docker run -d --name mqlite -p 6754:6754 \
   -v mqlite-data:/data \
   -e MQLITE_DB=file:/data/mq.db \
   -e MQLITE_TOKENS=mqk_prod_CHANGEME \
   -e MQLITE_MONITOR_TOKENS=mqk_monitor_CHANGEME \
   -e MQLITE_SYNC=FULL \
-  ghcr.io/mqlitehq/mqlite:0.4.3
+  ghcr.io/mqlitehq/mqlite:0.4.4
 </code></pre>
 <ul>
 <li>The named volume <code>mqlite-data</code> persists the SQLite file across restarts.</li>
-<li>Pin exact <code>0.4.3</code> in production. Images <code>&gt;= 0.3.0</code> listen on <code>6754</code>;
+<li>Pin exact <code>0.4.4</code> in production. Images <code>&gt;= 0.3.0</code> listen on <code>6754</code>;
 <strong><code>0.2.x</code> and earlier listen on <code>8080</code></strong>.</li>
 <li>Verify: <code>curl http://localhost:6754/</code> (discovery card) and <code>/healthz</code>. Metrics is
 disabled by default. For a private broker or an ingress that blocks public
@@ -173,6 +173,12 @@ disabled by default. For a private broker or an ingress that blocks public
 Scraping uses the same API port; enabled discovery includes <code>&quot;metrics&quot;:&quot;/metrics&quot;</code>.
 With the console enabled, opening the root URL in a browser redirects to <code>/ui/</code>;
 curl and JSON clients continue to receive the discovery card.</li>
+<li><strong>Unreleased demo/canary builds:</strong> official releases always report the tagged
+<code>internal/version.Version</code> constant and never set <code>BuildVersion</code>. When building
+an unreleased demo or canary binary from source, you may pass
+<code>-ldflags &quot;-X github.com/mqlitehq/mqlite/internal/version.BuildVersion=&lt;label&gt;&quot;</code>
+so <code>/</code>, <code>/Status</code>, <code>/Observe</code>, and <code>mqlite version</code> clearly distinguish it from
+published releases; never pass <code>BuildVersion</code> in official release pipelines.</li>
 </ul>
 <h2 id="flyio-minimal-cost">Fly.io (minimal cost)</h2>
 <p>A scale-to-zero, single-machine recipe — cheapest way to run it online. Save as
@@ -181,7 +187,7 @@ curl and JSON clients continue to receive the discovery card.</li>
 primary_region = &quot;sin&quot;            # pick a region near you
 
 [build]
-  image = &quot;ghcr.io/mqlitehq/mqlite:0.4.3&quot;   # exact published version
+  image = &quot;ghcr.io/mqlitehq/mqlite:0.4.4&quot;   # exact release-target image
 
 [env]
   MQLITE_DB = &quot;file:/data/mq.db&quot;            # SQLite on the persistent volume
@@ -198,10 +204,34 @@ primary_region = &quot;sin&quot;            # pick a region near you
   auto_start_machines  = true               # start on the next request
   min_machines_running = 0                  # scale to zero
 
+  [http_service.concurrency]
+    type       = &quot;requests&quot;                 # long-poll Receive holds an in-flight request for its wait window
+    soft_limit = 160                        # avoid low connection-based limits starving sends
+    hard_limit = 200                        # size above peak long-poll consumers + active callers
+
 [[vm]]
   size   = &quot;shared-cpu-1x&quot;                  # lowest shared CPU
   memory = &quot;256mb&quot;                          # lowest memory
 </code></pre>
+<blockquote>
+<p><strong>Concurrency limit sizing &amp; always-on vs. scale-to-zero:</strong> According to
+<a href="https://docs.fly.io/reference/configuration/#the-services-concurrency-section">Fly.io&#39;s configuration reference</a>,
+omitting <code>[http_service.concurrency]</code> defaults to <code>type = &quot;connections&quot;</code> with
+<code>soft_limit = 20</code> and no hard limit unless explicitly configured, while
+existing or template-created Machines may carry an explicit <code>hard_limit</code>
+(for example <code>25</code>). Always inspect your deployed Machine&#39;s actual
+<code>concurrency</code> settings rather than assuming defaults. Each idle long-poll
+<code>Receive</code> holds an in-flight request/connection for up to its configured wait
+window (up to 20 s); if a low connection cap is hit, Fly Proxy queues new
+requests before they reach <code>mqlite</code>, which can stall or time out <code>Send</code> calls
+and <code>/healthz</code> probes even while the broker is otherwise idle. Use
+<code>type = &quot;requests&quot;</code> and size <code>soft_limit</code> / <code>hard_limit</code> above your peak
+long-poll consumer count plus expected burst callers, staying within your
+Machine&#39;s CPU and memory budget. Note also that the recipe above uses
+<code>auto_stop_machines = &quot;stop&quot;</code> and <code>min_machines_running = 0</code> (scale-to-zero);
+for an always-on single-Machine broker with persistent long-poll consumers,
+set <code>auto_stop_machines = &quot;off&quot;</code> and <code>min_machines_running = 1</code>.</p>
+</blockquote>
 <pre><code class="language-bash">fly apps create your-mqlite
 fly volume create data --size 1 --region sin     # 1 GB SQLite volume (region-bound)
 fly secrets set MQLITE_TOKENS=mqk_prod_CHANGEME \
@@ -275,7 +305,7 @@ See <a href="cli.html#key-createlistrevoke--manage-persistent-access-keys">key c
 online snapshots, offline directory copies, isolated restore validation and rollback.
 Use a fresh restore directory so an old WAL/SHM cannot attach to the snapshot.</p>
 <p><strong>v0.2.0 databases use schema 2; v0.3.0/v0.3.1/v0.3.2 and withdrawn
-v0.3.3 use schema 5; v0.4.0 through v0.4.3 use schema 7.</strong>
+v0.3.3 use schema 5; v0.4.0 through v0.4.4 use schema 7.</strong>
 Intermediate untagged lifecycle builds used schema 6. There is no in-place
 migration between these tokens. Before testing a different token, account for
 retained work in every state, keep the old binary/database pair and a consistent
@@ -304,34 +334,37 @@ the replacement. Rolling overlap against the same database is unsupported. The
 remote connection pool is safe only within one MQLite process; it does not provide
 cross-process ownership.</p>
 <h2 id="verify-the-published-release">Verify the published release</h2>
-<p>Use a supported current Go toolchain to install the exact published broker and
-MCP commands together:</p>
-<pre><code class="language-sh">go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.3 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.3
+<p>Confirm that v0.4.4 is published on
+<a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">Releases</a>, then use a
+supported current Go toolchain to install the exact published broker and MCP
+commands together:</p>
+<pre><code class="language-sh">go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.4 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.4
 mqlite version
-go list -m -json github.com/mqlitehq/mqlite@v0.4.3
+go list -m -json github.com/mqlitehq/mqlite@v0.4.4
 </code></pre>
 <p>Use the installed binaries from <code>GOBIN</code>, or <code>$(go env GOPATH)/bin</code> when <code>GOBIN</code>
-is unset. <code>mqlite version</code> must report <code>0.4.3</code>. MCP clients check
+is unset. <code>mqlite version</code> must report <code>0.4.4</code>. MCP clients check
 <code>initialize.serverInfo.version</code>; <code>mqlite-mcp</code> has no <code>--version</code> flag.
 The Go 1.21 source floor is independent of the supported toolchain used to build
 production binaries.</p>
 <p>For prebuilt binaries, download the OS/architecture archive and <code>checksums.txt</code>
-from the <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3">v0.4.3 release</a>.
+from the <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4 release</a>.
 Verify the archive&#39;s SHA256 against its matching named entry before extracting
 and running the binary. The standalone client uses its own
-<a href="https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.2">v0.1.2 release</a> and
+<a href="https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.3">v0.1.3 release</a> and
 <code>SHA256SUMS</code>; it is a separate module and executable.</p>
-<p>The published dual-platform image index is pinned by this digest:</p>
-<pre><code class="language-sh">docker pull ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc
-docker run --rm ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc version
+<p>Pull the published dual-platform image index by the exact digest recorded on
+the v0.4.4 release page (or resolve and pin the index digest of
+<code>ghcr.io/mqlitehq/mqlite:0.4.4</code>):</p>
+<pre><code class="language-sh">docker pull ghcr.io/mqlitehq/mqlite:0.4.4@sha256:&lt;published-index-digest&gt;
+docker run --rm ghcr.io/mqlitehq/mqlite:0.4.4@sha256:&lt;published-index-digest&gt; version
 </code></pre>
-<p>The image command must report <code>0.4.3</code>. Record the digest with the deployment;
+<p>The image command must report <code>0.4.4</code>. Record the digest with the deployment;
 a mutable <code>latest</code> tag is not a fixed deployment identity.</p>
-<p>The release notes disclose the maintainer-approved bounded qualification:
-complete regression/CI and integration, a 60-minute local workload and a
-30-minute direct-engine Turso workload. The planned 24/48-hour acceptance and
-eight spaced Turso windows were not completed. Installation and health checks
-do not replace sustained-load qualification for an application&#39;s workload.</p>
+<p>Consult the <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4 release notes</a>
+for the completed qualification record and verification boundaries. Installation
+and health checks do not replace sustained-load qualification for an
+application&#39;s workload.</p>
 <h2 id="verify-any-deploy">Verify any deploy</h2>
 <pre><code class="language-bash">curl https://&lt;host&gt;/                       # discovery: {name, version, status, ...} (open)
 curl https://&lt;host&gt;/healthz                # ok (open)

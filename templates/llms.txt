@@ -39,7 +39,10 @@ preserving the matching old binary/database pair and starting v0.4.2 with a fres
   remeasure the current version, database and region before sizing. Both backends
   share successful queue semantics, validation, state transitions and logical errors;
   latency, availability, remote outcome_unknown failures and storage operations
-  have different envelopes.
+  have different envelopes. In v0.4.4+, remote write admission backpressure and
+  confirmed pre-COMMIT contention return HTTP 503 `unavailable` (`ErrUnavailable`,
+  `Retry-After: 1`, safe to retry with backoff), distinct from HTTP 503
+  `outcome_unknown` (`ErrOutcomeUnknown`), where the write may have committed.
 - Wire protocol: JSON over HTTP, one POST per operation, {{ROUTE_COUNT}} routes in source {{SOURCE_VERSION}}{{SOURCE_STATUS}} under
   /mqlite.v1.QueueService/*, /mqlite.v1.AdminService/* and /mqlite.v1.AuthService/*. Message bodies are
   base64 in JSON. GET / with no Accept header, */*, or JSON is an open discovery
@@ -131,9 +134,15 @@ preserving the matching old binary/database pair and starting v0.4.2 with a fres
 - Transactional outbox (embedded-only): business write + enqueue commit in ONE
   SQLite transaction via mq.Tx.
 - Ops: /ui embedded admin console, opt-in authenticated /metrics Prometheus
-  (incl. per-RPC latency histograms), /healthz, CLI ({{CLI_COUNT}} commands, including the key subcommand group), MCP server (mqlite-mcp, {{TOOL_COUNT}} tools in source {{SOURCE_VERSION}}{{SOURCE_STATUS}}). The local production
-  boundary is one broker per persistent SQLite file; backups and recovery must be
-  rehearsed. Use TLS and Bearer authentication for network access.
+  (incl. per-RPC latency histograms), /healthz, `mqlite healthcheck` and file-backed
+  `MQLITE_TOKENS_FILE` / `MQLITE_MONITOR_TOKENS_FILE` for minimal `FROM scratch`
+  containers, CLI ({{CLI_COUNT}} commands, including the key subcommand group), MCP
+  server (mqlite-mcp, {{TOOL_COUNT}} tools in source {{SOURCE_VERSION}}{{SOURCE_STATUS}}).
+  The local production boundary is one broker per persistent SQLite file; backups
+  and recovery must be rehearsed. Use TLS and Bearer authentication for network
+  access. Although schema token {{SCHEMA_VERSION}} is unchanged from v0.4.3, v0.4.4
+  writes chunked `ReceiveAndDelete + AttemptID` receipts above 4,500,000 bytes;
+  reconcile pending `AttemptID` replays before downgrading to v0.4.3.
 - Unified observation (v0.3.2 and later): AdminService/Observe, SDK, CLI observe,
   MCP observe, console and Prometheus share one metric contract. Track collection
   success and freshness independently of scrape availability; unavailable values

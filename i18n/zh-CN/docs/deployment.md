@@ -47,9 +47,9 @@ broker 默认监听 `:6754`（`mqlite serve --addr :6754`）。完整端点与�
 ## Docker / GHCR
 
 > **版本与升级兼容性。**
-> 当前已发布版本为 **v0.4.3**，默认端口为 **6754**，schema token 为 **7**。
-> [发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3)提供各平台归档、校验和与验证范围说明。
-> 下方示例使用该准确版本。
+> 本源码面向 **v0.4.4**，默认端口为 **6754**，schema token 为 **7**。
+> 使用下方示例中的准确 v0.4.4 二进制或镜像前，请先在 [v0.4.4 发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)
+> 核对其标签、归档、校验和与验证范围说明。
 > v0.3.3 已撤回、不受支持，且由 v0.4.0 及后续版本声明撤回；
 > 其公开产物和准确镜像仅供取证或兼容性检查，不得部署。
 >
@@ -68,21 +68,21 @@ v0.4.2 是基于 v0.4.1 的同 schema 补丁。
 会进入已启用的控制台；curl 和 JSON 客户端仍然获得服务发现响应。
 协议契约不变，无需重建数据库。
 
-已发布镜像支持多架构（amd64 + arm64）。运行该版本：
+目标镜像支持多架构（amd64 + arm64）；运行前请确认已发布：
 
 ```bash
-# Published v0.4.3, default port 6754
+# v0.4.4 release target, default port 6754
 docker run -d --name mqlite -p 6754:6754 \
   -v mqlite-data:/data \
   -e MQLITE_DB=file:/data/mq.db \
   -e MQLITE_TOKENS=mqk_prod_CHANGEME \
   -e MQLITE_MONITOR_TOKENS=mqk_monitor_CHANGEME \
   -e MQLITE_SYNC=FULL \
-  ghcr.io/mqlitehq/mqlite:0.4.3
+  ghcr.io/mqlitehq/mqlite:0.4.4
 ```
 
 - 命名卷 `mqlite-data` 使 SQLite 文件在重启后仍然保留。
-- 生产环境固定使用准确的 `0.4.3`。镜像 `>= 0.3.0` 监听 `6754`；
+- 生产环境固定使用准确的 `0.4.4`。镜像 `>= 0.3.0` 监听 `6754`；
   **`0.2.x` 及更早版本监听 `8080`**。
 - 验证：`curl http://localhost:6754/`（服务发现卡片）和 `/healthz`。
   指标默认关闭。对于私有 broker，或已在入口阻断公开 `/metrics` 的部署，
@@ -90,6 +90,7 @@ docker run -d --name mqlite -p 6754:6754 \
   指标抓取使用相同的 API 端口；启用后的服务发现响应包含 `"metrics":"/metrics"`。
   控制台启用时，在浏览器打开根 URL 会重定向到 `/ui/`；
   curl 和 JSON 客户端继续获得服务发现卡片。
+- **未发布的演示／金丝雀构建：** 正式发布版始终报告打标签时的 `internal/version.Version` 常量，绝不设置 `BuildVersion`。从源码构建未发布的演示或金丝雀二进制时，可传入 `-ldflags "-X github.com/mqlitehq/mqlite/internal/version.BuildVersion=<label>"`，使 `/`、`/Status`、`/Observe` 和 `mqlite version` 明确区分其与正式发布版；正式发布流水线中绝不能传入 `BuildVersion`。
 
 ## Fly.io（低成本方案）
 
@@ -100,7 +101,7 @@ app            = "your-mqlite"
 primary_region = "sin"            # pick a region near you
 
 [build]
-  image = "ghcr.io/mqlitehq/mqlite:0.4.3"   # exact published version
+  image = "ghcr.io/mqlitehq/mqlite:0.4.4"   # exact release-target image
 
 [env]
   MQLITE_DB = "file:/data/mq.db"            # SQLite on the persistent volume
@@ -117,10 +118,17 @@ primary_region = "sin"            # pick a region near you
   auto_start_machines  = true               # start on the next request
   min_machines_running = 0                  # scale to zero
 
+  [http_service.concurrency]
+    type       = "requests"                 # long-poll Receive holds an in-flight request for its wait window
+    soft_limit = 160                        # avoid low connection-based limits starving sends
+    hard_limit = 200                        # size above peak long-poll consumers + active callers
+
 [[vm]]
   size   = "shared-cpu-1x"                  # lowest shared CPU
   memory = "256mb"                          # lowest memory
 ```
+
+> **并发上限配置与常驻／缩容至零：** 根据 [Fly.io 配置参考](https://docs.fly.io/reference/configuration/#the-services-concurrency-section)，省略 `[http_service.concurrency]` 时默认采用 `type = "connections"`、`soft_limit = 20` 且除非显式配置否则不设硬上限，而已有或由模板创建的 Machine 可能携带显式的 `hard_limit`（例如 `25`）。务必核查已部署 Machine 的实际 `concurrency` 配置，不要想当然假定默认值。每个空闲的长轮询 `Receive` 都会在其配置的等待窗口内（最长 20 s）占用一个在途请求／连接；如果触及较低的连接上限，Fly Proxy 会在请求到达 `mqlite` 之前将新请求排队，从而在 broker 原本空闲的情况下导致 `Send` 调用和 `/healthz` 探针停滞或超时。应使用 `type = "requests"`，并将 `soft_limit` / `hard_limit` 配置为高于峰值长轮询消费者数量加预期突发调用方数量，同时保持在 Machine 的 CPU 和内存预算之内。另请注意，上方示例使用 `auto_stop_machines = "stop"` 与 `min_machines_running = 0`（缩容至零）；如需常驻单 Machine broker 以承载持续长轮询消费者，应改为 `auto_stop_machines = "off"` 和 `min_machines_running = 1`。
 
 ```bash
 fly apps create your-mqlite
@@ -209,7 +217,7 @@ v0.3.2 及后续版本的只读指标抓取器或控制台监控视图，使用�
 隔离恢复验证和回滚。使用全新恢复目录，避免旧 WAL/SHM 文件附着到快照。
 
 **v0.2.0 数据库使用 schema 2；v0.3.0/v0.3.1/v0.3.2 及已撤回的 v0.3.3 使用 schema 5；
-v0.4.0 至 v0.4.3 使用 schema 7。**
+v0.4.0 至 v0.4.4 使用 schema 7。**
 中间阶段未打标签的生命周期构建使用 schema 6。这些 token 之间没有原地迁移方式。
 测试不同 token 前，先核对所有状态下保留的工作，保留旧二进制／数据库组合及一致备份，
 并另建 v0.4.x 数据库。不要重写旧文件的 schema 标记。
@@ -243,35 +251,33 @@ MQLITE_TOKENS=mqk_prod_CHANGEME \
 
 ## 核对已发布版本
 
-使用仍受支持的当前 Go 工具链，一次安装准确已发布版本的 broker 和 MCP 命令：
+先在 [Releases](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4) 确认 v0.4.4 已发布，再使用仍受支持的当前 Go 工具链，一次安装准确已发布版本的 broker 和 MCP 命令：
 
 ```sh
-go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.3 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.3
+go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.4 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.4
 mqlite version
-go list -m -json github.com/mqlitehq/mqlite@v0.4.3
+go list -m -json github.com/mqlitehq/mqlite@v0.4.4
 ```
 
 若已设置 `GOBIN`，从该目录使用已安装二进制；未设置 `GOBIN` 时，从 `$(go env GOPATH)/bin` 使用。
-`mqlite version` 必须报告 `0.4.3`。MCP 客户端检查 `initialize.serverInfo.version`；
+`mqlite version` 必须报告 `0.4.4`。MCP 客户端检查 `initialize.serverInfo.version`；
 `mqlite-mcp` 没有 `--version` 标志。Go 1.21 源码最低要求与构建生产二进制所用的受支持工具链是两回事。
 
-使用预构建二进制时，从 [v0.4.3 发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3)
+使用预构建二进制时，从 [v0.4.4 发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)
 下载对应操作系统／架构的归档及 `checksums.txt`。解压运行之前，核对该归档的 SHA256
-与校验和中同名条目一致。独立客户端使用自己的 [v0.1.2 发布页](https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.2)
+与校验和中同名条目一致。独立客户端使用自己的 [v0.1.3 发布页](https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.3)
 和 `SHA256SUMS`；它是独立的模块与可执行文件。
 
-已发布的双平台镜像索引固定为以下摘要：
+按 v0.4.4 发布页记录的准确摘要拉取已发布的双平台镜像索引（或解析并固定 `ghcr.io/mqlitehq/mqlite:0.4.4` 的索引摘要）：
 
 ```sh
-docker pull ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc
-docker run --rm ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc version
+docker pull ghcr.io/mqlitehq/mqlite:0.4.4@sha256:<published-index-digest>
+docker run --rm ghcr.io/mqlitehq/mqlite:0.4.4@sha256:<published-index-digest> version
 ```
 
-镜像命令必须报告 `0.4.3`。部署时应记录该摘要；可变的 `latest` 标签不能固定部署身份。
+镜像命令必须报告 `0.4.4`。部署时应记录该摘要；可变的 `latest` 标签不能固定部署身份。
 
-发布说明披露了维护者批准的有限验证：完整回归／CI 与集成、60 分钟本地工作负载，
-以及 30 分钟直接引擎 Turso 工作负载。计划的 24/48 小时验收及八个跨时段 Turso 窗口尚未完成。
-安装和健康检查不能替代对应用自身工作负载的持续负载验证。
+已完成验收的记录与验证边界请参阅 [v0.4.4 发布说明](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)。安装和健康检查不能替代对应用自身工作负载的持续负载验证。
 
 ## 验证部署
 
