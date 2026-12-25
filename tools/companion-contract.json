@@ -1,21 +1,20 @@
 {
   "formatVersion": 1,
-  "reviewedRevision": "b710d67dbd57e6954bd90ca55db3ac6cd1e42899",
-  "reviewNote": "The previously reviewed SDK runtime and build contract is unchanged: delivery validation, Send acknowledgements, conservative legacy renewals, output-before-settlement CLI, permissions and Abandon validation. Reviewed the published v0.1.2 README, exact tag references, public module verification with broker v0.4.3, source-main documentation corrections and explicit qualification limits. Go 1.13 and standard-library-only runtime are unchanged. Public pinned modules passed the eight-scenario integration after publication; this is distinct from the incomplete24/48-hour qualification.",
+  "reviewedRevision": "dcce72125ed81459f77a00d2a6c85749873a73a3",
   "files": {
     ".github/workflows/ci.yml": "def545c145cebe60212de62bc4217fa0a544b8889fd502eb12b56bd689a63c9c",
     ".github/workflows/release.yml": "0afd94c9ba93b354beb35300347f55fe5721625ac42ea92d58869d2024a0c8fd",
-    "README.md": "65666cff5d4fb1d77290ef1f2fbabff8a2cacd3c8c0a01c37265b631a99a1326",
-    "api.go": "902842c2eee7eb68f0a215f3ecfb4bd55d52823be7ad76ba6c201ddbd778c4ed",
-    "client.go": "e35a46527db33c5416cc9e9f3c0161a9e74c445be7e85ab59ff8f4f674f46712",
+    "README.md": "b8aac33aa30a6a389ec3cf71fa034c8d40f02bac8fb5324a768d3eb02803d80a",
+    "api.go": "3f782eaedecf3cae5d46244aa9afc7176b668bc44eb49439f716d4ef3dd634de",
+    "client.go": "0e00c0361808b0837bc6f912249bc9496b3fe52ae728dd32bb5636b7097e57c4",
     "cmd/mqlitec/main.go": "7325f7cf7dcabd771bee0dd167863e89d38daedfe8922a35f0e4dffa6cd31384",
     "doc.go": "0cfbc50df4f5212700d7747addea6e6b97c8e4371d70a1aa605dd917ce68fed9",
     "go.mod": "d6e87157bc4f30f81994e11a8f7bd87c4f8e6e3ed4f51e3834b0e7ed2589c17d",
     "internal/version/version.go": "dd032b3b9b3f0d5d22842bafeeb3855ffe57017eb491e162ec47f96193d655a9",
     "internal/wire/responses.go": "266006400694eacb83c53d567bfc5c790f9a9f119c63d0c22b126d7be586b08c",
-    "internal/wire/wire.go": "5e87957c7e487215cbadb6b40497293071d07e3577f980c75a7e0df562949641",
-    "message.go": "7336454ac90b4756158528dc5f637ddd760e17cb9958051b7125f5941c7854c9",
-    "receiver.go": "540d3bfada18b3e23e19960bdce3d871c2f9c888988e95ad5dba5a1c72a24264",
-    "types.go": "abd4de258d70863e5296efd454d88c44c9f706a5ce497b85f05a5850ff6ba724"
+    "internal/wire/wire.go": "edc5e7c8c0d8cc442cb225d37d156b5354f1d5b18eae1b5b1bffad641a2b338e",
+    "message.go": "8dcd203b0703b2d235683df9482fceb4aa929c9c434262b3db6ee68950c15d07",
+    "receiver.go": "7d5831a4e2a56385f02c699c497cc0e9b8ce5cbe14f7a59eba78d5783238246e",
+    "types.go": "c31a8b90df8b33498bd40ed60b6dee95a9495d5c1b80df476b8f6c94444980c1"
   }
 }

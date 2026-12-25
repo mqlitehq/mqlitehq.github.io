@@ -246,9 +246,11 @@ Rules:
   403 permission_denied · 404 not_found ·
   409 name_conflict / already_exists / lock_lost / key_conflict /
       queue_not_empty / subscription_not_empty ·
-  413 message_too_large · 429 resource_exhausted · 503 outcome_unknown.
-  On 409 lock_lost, re-Receive instead of retrying the settle. A 503
-  outcome_unknown may already have committed; reconcile instead of blindly retrying.
+  413 message_too_large · 429 resource_exhausted · 503 unavailable / outcome_unknown.
+  On 409 lock_lost, re-Receive instead of retrying the settle. On 503 unavailable
+  (Retry-After: 1), no write committed — retry with backoff (keep the same
+  receive_attempt_id on Receive). A 503 outcome_unknown may already have committed;
+  reconcile instead of blindly retrying.
   Exact settlement receipts last 30 minutes from recording; replay does not extend
   them, and resource deletion or expiry can end replay earlier. Keep application
   evidence when reconciliation must outlive that window.

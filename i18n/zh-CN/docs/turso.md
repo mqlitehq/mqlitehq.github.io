@@ -1,6 +1,6 @@
 # Turso / libSQL：并发与嵌入式副本（MQLITE-4）
 
-本指南介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。
+本指南记录 `main` 上面向 v0.4.4 发布目标的行为（包括四级写入准入、`503 unavailable` / `ErrUnavailable` 分类、1-RTT 快速路径、写组合并、有界远程 Peek-Lock 批量领取，以及托管 Go `Receiver` 中逐成员的过期租约隔离）。打标签后的 v0.4.4 准确快照见 [v0.4.4 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/turso.md)，已安装的 v0.4.3 broker 请见 [v0.4.3 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md)，v0.4.2 请见 [v0.4.2 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。
 
 MQLite 在本地 SQLite 文件和远程
 [Turso](https://turso.tech)/libSQL 数据库上运行同一套引擎——设置 `MQLITE_DB=libsql://<db>.turso.io`
@@ -47,7 +47,19 @@ MQLite 在本地 SQLite 文件和远程
 | 物理连接复用 | SQLite 连接保持打开 | `http.DefaultTransport` 仍然复用 TCP/TLS 连接 | 对 WebSocket 连接本身进行池化 |
 
 在单个 MQLite 进程内使用小型远程连接池是安全的，因为 Turso 主节点会将各连接的写入串行化；
-这不意味着同时运行两个 broker 或嵌入式 `Engine` 实例也是安全的。对于 `libsql://`，一次连接租借
+这不意味着同时运行两个 broker 或嵌入式 `Engine` 实例也是安全的。在 v0.4.4+（v0.4.3 中不含此机制）中，单个远程 `Engine` 内的变更操作会经由一个四级有界单写入者 FIFO 准入队列（`renew > urgent > normal > background`，默认等待者上限 `1024`）串行准入，避免并发调用方跨越 HTTP 往返彼此在 `SQLITE_BUSY` 上碰撞；同时普通只读快照（`Peek`、`Stats`、`Observe`、`ListSubscriptionsWithOptions`，以及只读空队列／维护探针）留在连接池的其余连接上执行，不占用写入队列。在 v0.4.4+ 的 `libsql://`（HTTP Hrana）路径上：
+
+- **空闲维护与空 `Receive` 轮询**（包括携带 `AttemptID` 的托管 `Receiver` 轮询）会先执行带索引的只读存储探针，无到期或可领取消息时不申请写入许可。
+- **单操作 1-RTT 写入快速路径**会为直连队列和主题的 `SendOne` / `Schedule` 执行带围栏条件的单语句 `INSERT ... SELECT ... RETURNING`（覆盖单个及最多 `32` 个活跃订阅的多订阅扇出，支持不依赖时间的过滤器、每订阅 TTL 上限及排序模式），为 0 匹配的过滤主题发布提供 1-RTT 只读清单围栏（零写入许可），为冷启动突发提供按地址 singleflight 的只读连接池路由预热，为单目标 `dedup_window_ms > 0` 发送和 `Complete` 提供 1-RTT 事务性 Hrana 批次，并为单消息 `PeekLock` 领取提供 1-RTT 带围栏的 `UPDATE ... RETURNING`；任何缓存元数据或订阅清单漂移都会返回零行并干净回退到 `inTx`。
+- **有界远程 Peek-Lock 批量 `Receive`**（无论是否携带 `receive_attempt_id`，涵盖先发后收与驻留通知唤醒），清晰区分客户端 RPC、存储只读探针、存储写入批次与唤醒分支：
+  - 对于 `max_messages == 1`（或 `strict_fifo`）且由本地通知唤醒的客户端 `Receive` 请求，直接尝试 1-RTT 存储写入而不额外做只读探针；若其他消费者抢先领走该消息，则通过只读连接池探针确认并重新驻留，不开启写事务。
+  - 对于 `max_messages >= 2` 的客户端 `Receive` 请求（无论先发后收还是由通知唤醒），先执行一次只读存储探针统计可领取的活跃消息并检查有效 `receive_attempt_id`，随后在单次存储写往返中通过一个事务性 Hrana 写入批次领取最多 `min(max_messages, active_count, 16)` 条消息（且受最坏响应大小预算约束）——唤醒后总计不超过两次存储往返。
+  - 当请求 `max_messages > 16`（`max_messages` 最大允许 256）时，每次远程 Peek-Lock 往返最多返回 16 条消息，而不是回退到 `O(max * RTT)` 的交互式事务去阻塞远程写入者并导致早领租约在返回前过期；调用方循环拉取剩余消息即可。已有的 Peek-Lock `receive_attempt_id` 重试在只读探针后同样只需一次远程写往返（共享同一 `(queue, receive_attempt_id)` 的并发重试会合并到单一 leader 写入之后，并在只读连接池上并行验证／重放有效批次）：只要所有已保存租约在返回时刻仍有效归属，该往返即原样重放原始 token 与截止时间（若 `Renew` 已将租约延后超过原截止时间，则重放当前续期后的截止时间），而不领取新消息；一旦任意已保存租约过期（包括跨越存储往返本身）、已结算或失去所有权，则原子清除陈旧尝试记录（保持其他仍有效租约不受影响），并在同一 `receive_attempt_id` 下领取一批新的有界消息（最多 16 条）。远程 `ReceiveDeferred`（`Pick`）同样在单次事务性 Hrana 流水线往返中锁定最多 16 个不重复正整数序号，而不是逐条串行事务。在返回任何 Peek-Lock 响应（引擎或 HTTP `200`）前，broker 都会校验每条返回消息的 `locked_until_ms` 严格大于当前 broker 时钟／`X-Mqlite-Server-Time-Ms`：若已提交批次仅部分过期，则保留并返回仍有效的成员，并对刚签发但未返回的过期 token 执行尽力原子 CAS 回退（`WHERE state='locked' AND lock_token=?`）；若新提交的全部租约在返回前均已过期，则执行同样的 CAS 回退并在远程存储返回 `ErrOutcomeUnknown`（`503 outcome_unknown`）、在本地存储返回 `500 internal`——绝不返回仅严格保留给可证实未提交写入的 `ErrUnavailable`（`503 unavailable`）。仅当调低的响应大小预算连两条最坏情况消息都装不下、调用 `ReceiveAndDelete` 或命中旧版／回退重放时，才走交互式事务路径（且清除了陈旧 Peek-Lock 尝试的回退也会重新进入有界 1-RTT 领取路径，而非执行 `O(max * RTT)` 交互循环）。
+- **待处理写组合并**会将排队的兼容 `RenewBatch` 调用与带围栏的 `SendOne` / `Schedule` 调用（包括直连队列、单／多订阅主题扇出和开启去重的发送）合并为单次 `/v2/pipeline` POST 中的独立 `execute` 或事务性 `batch` 操作加内联 `close`，写入者空闲时零等待，并保持逐调用方的错误、去重冲突与取消隔离。在有界流水线窗口内，远程发送延迟与写往返次数随并发呈亚线性变化，而非 `O(N * RTT)` 线性增长。
+- **背压与已确认的提交前争用**（v0.4.4+）映射为 `ErrUnavailable`（HTTP `503 unavailable`，附带 `Retry-After: 1`），明确区别于写入可能已提交时的 `ErrOutcomeUnknown`（HTTP `503 outcome_unknown`）。
+- **持续高 RTT 下的自动续锁压力与最终尝试过期：** 当实测 RTT 接近或超过剩余锁时长的一半时，托管 `Receiver` 的自动续锁会立即调度下一次续锁（`delay == 0`）以保住租约所有权。这会将每条单独消息的速率自节流至最多 `1/RTT`，并在 RTT 恢复后立刻回到约 1/3 租期的节奏，但该节流是**逐消息**生效的：短租约下 `N` 条并发在途消息仍可能向单一远程写入者产生高达 `N/RTT` 的续锁请求（虽可借由 `RenewBatch` 合并部分缓解，但客户端没有全局续锁速率上限）。如果某次投递的租约在传输途中或在派发处理函数／初始确认完成前已过期，托管 `Receiver` 会丢弃该过期成员，避免用过期锁执行处理函数；因此在 `MaxDeliveryCount=1` 的队列上（或处于消息最后一次投递尝试时），该过期尝试可能未经执行处理函数就进入 DLQ。在远程 Turso/libSQL 部署中，应让 `LockDuration` 显著高于预期峰值 RTT（例如采用 `10–30 s`，而非 `1 s` 下限）。
+
+对于 `libsql://`，一次连接租借
 覆盖一个普通操作或一个完整事务。归还租借连接时，会先丢弃其逻辑 Hrana 连接，防止它进入空闲槽位
 或直接交给等待中的调用方；这**不会**关闭共享 HTTP 传输层及其 TCP/TLS 保活连接。
 无论使用本地还是远程后端，每个 broker 进程都会将成本较高的全队列观测查询结果共享约 10 秒；
@@ -178,8 +190,10 @@ Turso 嵌入式副本保留一份**从远程主节点同步的本地 libSQL 文�
 ## 验证状态
 
 ```
-hermetic (always, in CI)   engine/storage_test.go    conn-error retry classifier
-live  (creds-gated, nightly) engine/turso_test.go     full lifecycle vs real Turso
+hermetic (always, in CI)     engine/storage_test.go    conn-error retry classifier,
+                                                       sub-linear concurrency scaling,
+                                                       local-vs-HTTP-Hrana semantic parity
+live  (creds-gated, nightly) engine/turso_test.go      full lifecycle & multi-sub fan-out vs real Turso
 ```
 
 仅可在专用、可丢弃的测试数据库上运行真实远程测试。

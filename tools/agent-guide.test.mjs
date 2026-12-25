@@ -75,7 +75,7 @@ test('a new stable documentation baseline updates links while historical boundar
     assert.ok(homepage.includes(`${locale ? '最新版本' : 'Latest release'} v9.9.0`));
   }
   const operations = String(outputs.get('operations.html')).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
-  assert.match(operations, /requires v0\.4\.3; an installed v0\.4\.2 broker does not provide these guarantees/);
+  assert.match(operations, /requires v0\.4\.3 or later; an installed v0\.4\.2 broker does not provide these guarantees/);
   for (const file of ['index.html', 'llms.txt', 'zh-CN/index.html', 'zh-CN/llms.txt']) {
     assert.doesNotMatch(String(outputs.get(file)), /Unreleased main|未发布的 main/);
   }

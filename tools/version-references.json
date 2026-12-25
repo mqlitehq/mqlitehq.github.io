@@ -22,49 +22,69 @@
   },
   {
     "source": "mqlite/docs/api-reference.md",
-    "text": "This reference documents released v0.4.3 behavior and follows `main` for later",
+    "text": "This reference documents the v0.4.4 release target on `main` (see",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/api-reference.md",
-    "text": "documentation corrections. Use the [v0.4.3 reference](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md)",
+    "text": "[v0.4.4 reference](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/api-reference.md)",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/api-reference.md",
-    "text": "for the exact release snapshot, or the [v0.4.2 reference](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md)",
+    "text": "for the v0.4.4 snapshot once tagged, the",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/api-reference.md",
+    "text": "[v0.4.3 reference](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md)",
     "occurrence": 1,
     "kind": "historical",
-    "reason": "Exact v0.4.2 documentation remains the compatibility baseline for users of that installed release; current published behavior is documented separately."
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/api-reference.md",
-    "text": "are included in v0.4.3; see [CHANGELOG.md](../CHANGELOG.md). v0.3.3 is withdrawn",
-    "occurrence": 1,
-    "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
-  },
-  {
-    "source": "mqlite/docs/api-reference.md",
-    "text": "and unsupported; use the documentation in the v0.3.2 tag when working with its",
+    "text": "for an installed v0.4.3 broker, or the",
     "occurrence": 1,
     "kind": "historical",
-    "reason": "Fixed capability-introduction, withdrawal, migration or older-release behavior; retain its exact version and review the surrounding compatibility statement."
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/api-reference.md",
-    "text": "v0.4.3 applies a 32 MiB serialization-accounting threshold to",
+    "text": "[v0.4.2 reference](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md)",
     "occurrence": 1,
-    "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/api-reference.md",
+    "text": "v0.4.3 and later. v0.3.3 is withdrawn and unsupported; use the documentation in the",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/api-reference.md",
+    "text": "v0.3.2 tag when working with its smaller management surface.",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/api-reference.md",
+    "text": "v0.4.3 and later apply a 32 MiB serialization-accounting threshold to",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/api-reference.md",
@@ -107,6 +127,13 @@
     "occurrence": 1,
     "kind": "historical",
     "reason": "Fixed capability-introduction, withdrawal, migration or older-release behavior; retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/api-reference.md",
+    "text": "On a remote Turso/libSQL broker (v0.4.4+), Peek-Lock `Receive` uses",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/api-reference.md",
@@ -165,6 +192,13 @@
     "reason": "Fixed capability-introduction, withdrawal, migration or older-release behavior; retain its exact version and review the surrounding compatibility statement."
   },
   {
+    "source": "mqlite/docs/api-reference.md",
+    "text": "| 503 | `unavailable` | temporary broker unavailability where no write was committed (`mqlite.ErrUnavailable`): graceful broker drain fencing a `Receive` before its first claim round (v0.4.3+), plus remote write admission backpressure and confirmed pre-COMMIT/pre-execution contention exhaustion (v0.4.4+ — v0.4.3 returned `500 internal` on exhausted pre-COMMIT contention). The response includes `Retry-After: 1` (also exposed to browser code when CORS is enabled). Callers may retry with backoff; for `Receive`, retry with the **same** `receive_attempt_id`, because this request may itself be replaying a claim whose earlier response was lost. A long poll that had already completed a confirmed empty round instead wakes with `200` and an empty `messages` list. |",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
     "source": "mqlite/docs/benchmark.md",
     "text": "On an Apple M1 Pro with Go 1.26.9, the final recorded medians were",
     "occurrence": 1,
@@ -187,19 +221,41 @@
   },
   {
     "source": "mqlite/docs/cli.md",
-    "text": "This reference documents released v0.4.3 behavior and follows `main` for later",
+    "text": "This reference documents the v0.4.4 release target on `main`. Use the",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/cli.md",
-    "text": "documentation corrections. Use the [v0.4.3 CLI reference](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md)",
+    "text": "[v0.4.4 CLI reference](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/cli.md)",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/cli.md",
+    "text": "for the v0.4.4 snapshot once tagged, or the",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/cli.md",
+    "text": "[v0.4.3 CLI reference](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md)",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/cli.md",
+    "text": "for an installed v0.4.3 binary. Cross-invocation",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/cli.md",
@@ -238,19 +294,41 @@
   },
   {
     "source": "mqlite/docs/concepts.md",
-    "text": "This document covers released v0.4.3 behavior and follows `main` for later",
+    "text": "This document covers the v0.4.4 release target on `main`. Use the",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/concepts.md",
-    "text": "documentation corrections. Use the [v0.4.3 concepts](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/concepts.md)",
+    "text": "[v0.4.4 concepts](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/concepts.md)",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/concepts.md",
+    "text": "for the v0.4.4 snapshot once tagged, or the",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/concepts.md",
+    "text": "[v0.4.3 concepts](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/concepts.md)",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/concepts.md",
+    "text": "for an installed v0.4.3 release. For an installed",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/concepts.md",
@@ -275,19 +353,41 @@
   },
   {
     "source": "mqlite/docs/conformance.md",
-    "text": "This specification covers released v0.4.3 behavior and follows `main` for later",
+    "text": "This specification covers the v0.4.4 release target on `main`. Use the",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/conformance.md",
-    "text": "documentation corrections. Use the [v0.4.3 conformance specification](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/conformance.md)",
+    "text": "[v0.4.4 conformance specification](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/conformance.md)",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/conformance.md",
+    "text": "for the v0.4.4 snapshot once tagged, or the",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/conformance.md",
+    "text": "[v0.4.3 conformance specification](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/conformance.md)",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/conformance.md",
+    "text": "for an installed v0.4.3 release. For an installed",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/conformance.md",
@@ -321,10 +421,10 @@
   },
   {
     "source": "mqlite/docs/dependencies.md",
-    "text": "path remains `github.com/mqlitehq/mqlite-go`; released version `v0.1.2` has a Go 1.13",
+    "text": "path remains `github.com/mqlitehq/mqlite-go`; version `v0.1.3` (like `v0.1.2`) has a Go 1.13",
     "occurrence": 1,
     "kind": "upstream",
-    "reason": "Published companion v0.1.2; its public Go module, CLI and eight-scenario broker v0.4.3 integration were verified after publication. The companion Go 1.13 source floor remains unchanged."
+    "reason": "Remote-only companion source compatibility or exact published v0.1.3 companion-release reference, independent of the main module floor. The whole-site release checklist also reviews pinned SDK installation examples."
   },
   {
     "source": "mqlite/docs/dependencies.md",
@@ -391,20 +491,6 @@
     "kind": "source-go",
     "reason": "Current module and compatibility-CI floor. Recheck against go.mod; preserve any separate historical linker or upstream-version fact in the same context.",
     "reviewedValue": "1.21"
-  },
-  {
-    "source": "mqlite/docs/dependencies.md",
-    "text": "contain older packages: Alpine 3.24.1 included OpenSSL 3.5.7, while its repository",
-    "occurrence": 1,
-    "kind": "historical",
-    "reason": "Fixed capability-introduction, withdrawal, migration or older-release behavior; retain its exact version and review the surrounding compatibility statement."
-  },
-  {
-    "source": "mqlite/docs/dependencies.md",
-    "text": "provides the 3.5.8 patch for [CVE-2026-14456](https://openssl-library.org/news/secadv/20260813.txt).",
-    "occurrence": 1,
-    "kind": "historical",
-    "reason": "Fixed capability-introduction, withdrawal, migration or older-release behavior; retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/dependencies.md",
@@ -480,26 +566,27 @@
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "> The published release is **v0.4.3**, with default port **6754** and",
+    "text": "> This source targets **v0.4.4**, with default port **6754** and",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "> schema token **7**. Its [release page](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3)",
+    "text": "> scope on the [v0.4.4 release page](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "> below use that exact version. v0.3.3 is withdrawn, unsupported, and retracted by",
+    "text": "> before using the exact v0.4.4 binary or image in these examples. v0.3.3 is withdrawn, unsupported, and retracted by",
     "occurrence": 1,
-    "kind": "historical",
-    "reason": "Withdrawn v0.3.3 and its retraction boundary are historical; publication of v0.4.3 does not make that old release supported."
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
@@ -545,27 +632,27 @@
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "# Published v0.4.3, default port 6754",
+    "text": "# v0.4.4 release target, default port 6754",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "ghcr.io/mqlitehq/mqlite:0.4.3",
+    "text": "ghcr.io/mqlitehq/mqlite:0.4.4",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "- Pin exact `0.4.3` in production. Images `>= 0.3.0` listen on `6754`;",
+    "text": "- Pin exact `0.4.4` in production. Images `>= 0.3.0` listen on `6754`;",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
@@ -576,11 +663,11 @@
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "image = \"ghcr.io/mqlitehq/mqlite:0.4.3\"   # exact published version",
+    "text": "image = \"ghcr.io/mqlitehq/mqlite:0.4.4\"   # exact release-target image",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
@@ -605,11 +692,11 @@
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "v0.3.3 use schema 5; v0.4.0 through v0.4.3 use schema 7.**",
+    "text": "v0.3.3 use schema 5; v0.4.0 through v0.4.4 use schema 7.**",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
@@ -648,27 +735,43 @@
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.3 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.3",
+    "text": "Confirm that v0.4.4 is published on",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "go list -m -json github.com/mqlitehq/mqlite@v0.4.3",
+    "text": "[Releases](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4), then use a",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "is unset. `mqlite version` must report `0.4.3`. MCP clients check",
+    "text": "go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.4 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.4",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/deployment.md",
+    "text": "go list -m -json github.com/mqlitehq/mqlite@v0.4.4",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/deployment.md",
+    "text": "is unset. `mqlite version` must report `0.4.4`. MCP clients check",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
@@ -680,58 +783,104 @@
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "from the [v0.4.3 release](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3).",
+    "text": "from the [v0.4.4 release](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4).",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "[v0.1.2 release](https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.2) and",
+    "text": "[v0.1.3 release](https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.3) and",
     "occurrence": 1,
     "kind": "upstream",
-    "reason": "Published companion v0.1.2; its public Go module, CLI and eight-scenario broker v0.4.3 integration were verified after publication. The companion Go 1.13 source floor remains unchanged."
+    "reason": "Remote-only companion source compatibility or exact published v0.1.3 companion-release reference, independent of the main module floor. The whole-site release checklist also reviews pinned SDK installation examples."
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "docker pull ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc",
+    "text": "the v0.4.4 release page (or resolve and pin the index digest of",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "docker run --rm ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc version",
+    "text": "`ghcr.io/mqlitehq/mqlite:0.4.4`):",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/deployment.md",
-    "text": "The image command must report `0.4.3`. Record the digest with the deployment;",
+    "text": "docker pull ghcr.io/mqlitehq/mqlite:0.4.4@sha256:<published-index-digest>",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/deployment.md",
+    "text": "docker run --rm ghcr.io/mqlitehq/mqlite:0.4.4@sha256:<published-index-digest> version",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/deployment.md",
+    "text": "The image command must report `0.4.4`. Record the digest with the deployment;",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/deployment.md",
+    "text": "Consult the [v0.4.4 release notes](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/examples.md",
-    "text": "These examples cover released v0.4.3 behavior and follow `main` for later",
+    "text": "These examples cover the v0.4.4 release target on `main`. Use the",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/examples.md",
-    "text": "documentation corrections. Use the [v0.4.3 examples](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/examples.md)",
+    "text": "[v0.4.4 examples](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/examples.md)",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/examples.md",
+    "text": "for the v0.4.4 snapshot once tagged, or the",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/examples.md",
+    "text": "[v0.4.3 examples](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/examples.md)",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/examples.md",
+    "text": "for an installed v0.4.3 release. For an installed",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/examples.md",
@@ -749,10 +898,10 @@
   },
   {
     "source": "mqlite/docs/examples.md",
-    "text": "`github.com/mqlitehq/mqlite-go@v0.1.2` and change the import to",
+    "text": "`github.com/mqlitehq/mqlite-go@v0.1.3` and change the import to",
     "occurrence": 1,
     "kind": "upstream",
-    "reason": "Published companion v0.1.2; its public Go module, CLI and eight-scenario broker v0.4.3 integration were verified after publication. The companion Go 1.13 source floor remains unchanged."
+    "reason": "Remote-only companion source compatibility or exact published v0.1.3 companion-release reference, independent of the main module floor. The whole-site release checklist also reviews pinned SDK installation examples."
   },
   {
     "source": "mqlite/docs/examples.md",
@@ -763,19 +912,41 @@
   },
   {
     "source": "mqlite/docs/internals.md",
-    "text": "This document covers released v0.4.3 behavior and follows `main` for later",
+    "text": "This document covers the v0.4.4 release target on `main`. Use the",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/internals.md",
-    "text": "documentation corrections. Use the [v0.4.3 internals](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/internals.md)",
+    "text": "[v0.4.4 internals](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/internals.md)",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/internals.md",
+    "text": "for the v0.4.4 snapshot once tagged, or the",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/internals.md",
+    "text": "[v0.4.3 internals](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/internals.md)",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/internals.md",
+    "text": "for an installed v0.4.3 release. For an installed",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/internals.md",
@@ -898,34 +1069,55 @@
   },
   {
     "source": "mqlite/docs/operations.md",
-    "text": "This runbook documents released v0.4.3 behavior (port 6754, schema token 7) and",
+    "text": "This runbook documents the v0.4.4 release target on `main` (port 6754, schema",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/operations.md",
+    "text": "[v0.4.4 runbook](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/operations.md)",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/operations.md",
+    "text": "for the v0.4.4 snapshot once tagged, the",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/operations.md",
     "text": "[v0.4.3 runbook](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/operations.md)",
     "occurrence": 1,
-    "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/operations.md",
-    "text": "Use the [v0.4.2 runbook](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/operations.md)",
+    "text": "for an installed v0.4.3 broker, or the",
     "occurrence": 1,
     "kind": "historical",
-    "reason": "Reviewed installed v0.4.2 documentation baseline retained for operators of that binary."
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/operations.md",
-    "text": "behavior below are included in v0.4.3; see [CHANGELOG.md](../CHANGELOG.md).",
+    "text": "[v0.4.2 runbook](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/operations.md)",
     "occurrence": 1,
-    "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/operations.md",
+    "text": "behavior below are included in v0.4.3 and later; see [CHANGELOG.md](../CHANGELOG.md).",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/operations.md",
@@ -936,11 +1128,11 @@
   },
   {
     "source": "mqlite/docs/operations.md",
-    "text": "compatibility inspection and must not be deployed. v0.4.3 retains v0.4.0's",
+    "text": "compatibility inspection and must not be deployed. v0.4.4 retains v0.4.0's",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/operations.md",
@@ -986,19 +1178,54 @@
   },
   {
     "source": "mqlite/docs/operations.md",
-    "text": "v0.4.3; an installed v0.4.2 broker does not provide these guarantees.",
+    "text": "v0.4.3 or later; an installed v0.4.2 broker does not provide these guarantees.",
     "occurrence": 1,
-    "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/operations.md",
-    "text": "These boundaries describe released v0.4.3 and both Go clients' managed",
+    "text": "These boundaries describe v0.4.4 (and v0.4.3) and both Go clients' managed",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/operations.md",
+    "text": "Chunked `ReceiveAndDelete + AttemptID` receipts (introduced in v0.4.4 on schema",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/operations.md",
+    "text": "`schemaVersion` stays `7` and a v0.4.3 binary can still open the database, the",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/operations.md",
+    "text": "older v0.4.3 decoder expects a direct message array and cannot replay a chunked",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/operations.md",
+    "text": "chunked receipts back to v0.4.3:",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/operations.md",
+    "text": "3. Switch to the v0.4.3 binary only after all pending `AttemptID` replays have",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/operations.md",
@@ -1100,26 +1327,19 @@
   },
   {
     "source": "mqlite/docs/retention.md",
-    "text": "This page documents released v0.4.3 behavior and follows `main` for later",
+    "text": "This page documents the v0.4.4 release target on `main`. v0.3.3 is withdrawn and",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/retention.md",
-    "text": "documentation corrections. v0.3.3 is withdrawn and",
-    "occurrence": 1,
-    "kind": "historical",
-    "reason": "Withdrawn v0.3.3 and its retraction boundary are historical; publication of v0.4.3 does not make that old release supported."
-  },
-  {
-    "source": "mqlite/docs/retention.md",
-    "text": "inspection and must not be deployed. v0.4.3 retains v0.4.0's retraction of",
+    "text": "inspection and must not be deployed. v0.4.4 retains v0.4.0's retraction of",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/retention.md",
@@ -1130,11 +1350,18 @@
   },
   {
     "source": "mqlite/docs/retention.md",
-    "text": "and automatic local reclamation, but the work budgets below describe v0.4.3",
+    "text": "and automatic local reclamation, but the work budgets below describe v0.4.4",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/retention.md",
+    "text": "(and v0.4.3) unless a version difference is stated.",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/retention.md",
@@ -1159,26 +1386,76 @@
   },
   {
     "source": "mqlite/docs/turso.md",
-    "text": "This guide covers released v0.4.3 behavior and follows `main` for later",
+    "text": "This guide documents the v0.4.4 release target on `main` (including four-tier",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/turso.md",
-    "text": "documentation corrections. Use the [v0.4.3 Turso guide](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md)",
+    "text": "[v0.4.4 Turso guide](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/turso.md)",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "mqlite/docs/turso.md",
-    "text": "v0.4.2 release, use the [Turso guide at that tag](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md);",
+    "text": "for the v0.4.4 snapshot once tagged, the",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "mqlite/docs/turso.md",
+    "text": "[v0.4.3 Turso guide](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md)",
     "occurrence": 1,
     "kind": "historical",
-    "reason": "Exact v0.4.2 documentation remains the compatibility baseline for users of that installed release; current published behavior is documented separately."
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/turso.md",
+    "text": "for an installed v0.4.3 broker, or the",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/turso.md",
+    "text": "[v0.4.2 Turso guide](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md)",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/turso.md",
+    "text": "for v0.4.2; see [CHANGELOG.md](../CHANGELOG.md) for version-specific changes.",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/turso.md",
+    "text": "or embedded `Engine` instances safe. In v0.4.4+ (not present in v0.4.3),",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/turso.md",
+    "text": "`libsql://` (HTTP Hrana) in v0.4.4+:",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "mqlite/docs/turso.md",
+    "text": "- **Backpressure and confirmed pre-COMMIT contention** (v0.4.4+)",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "mqlite/docs/turso.md",
@@ -1218,19 +1495,18 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/api-reference.md",
-    "text": "本参考介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md)；使用已安装的 v0.4.2 broker 时，请查阅[对应版本参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md)。本文介绍的 broker 时间响应头、调整后的 Go 托管 Receiver 重试与续锁行为、1 秒至 1 小时的队列锁时长范围、保留租约的启动行为以及协调关停响应均包含在 v0.4.3 中；参见 [CHANGELOG.md](../CHANGELOG.md)。v0.3.3 已撤回且不再受支持；使用管理接口较少的 v0.3.2 时，请查阅其 tag 中的文档。",
+    "text": "本参考记录 `main` 上面向 v0.4.4 发布目标的行为（参见 [CHANGELOG.md](../CHANGELOG.md)，包括远程写入准入与预提交 `503 unavailable` 分类、`X-Mqlite-Server-Elapsed-Ms`、有界远程 Peek-Lock 批量领取，以及更新后的托管 `Receiver` 租约处理）。打标签后的 v0.4.4 准确快照见 [v0.4.4 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/api-reference.md)，已安装的 v0.4.3 broker 请见 [v0.4.3 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md)，或查阅对应已安装 broker 的 [v0.4.2 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md)。本文介绍的 broker 时间响应头、调整后的 Go 托管 Receiver 重试与续锁行为、1 秒至 1 小时的队列锁时长范围、保留租约的启动行为以及协调关停响应均包含在 v0.4.3 及后续版本中。v0.3.3 已撤回且不再受支持；使用管理接口较少的 v0.3.2 时，请查阅其 tag 中的文档。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/api-reference.md",
-    "text": "v0.4.3 还对新的 Peek、Receive 与 ReceiveDeferred 批次应用 32 MiB 序列化计量阈值。",
+    "text": "v0.4.3 及后续版本对新的 Peek、Receive 与 ReceiveDeferred 批次应用 32 MiB 序列化计量阈值。",
     "occurrence": 1,
-    "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "site/i18n/zh-CN/docs/api-reference.md",
@@ -1266,6 +1542,13 @@
     "occurrence": 1,
     "kind": "historical",
     "reason": "Fixed capability-introduction, withdrawal, migration or older-release behavior; retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "site/i18n/zh-CN/docs/api-reference.md",
+    "text": "- **请求** `ReceiveRequest`：`queue`、`max_messages`（int，默认 1，最大 256）、`wait_time_ms`（int，长轮询，最大 20000）、`receive_mode`（int：`0` 为 peek-lock，`1` 为 receive-and-delete；其他值返回 `400 invalid_argument`）、`receive_attempt_id`（string，可选幂等键；Peek-Lock 重试仅在所有已保存租约仍有效时重放相同批次；Receive-and-Delete 重放不含 token 的保存响应）。在远程 Turso/libSQL broker（v0.4.4+）上，Peek-Lock `Receive` 使用每次存储写往返最多 16 条消息的有界快速路径（对批量、先发后收或 `receive_attempt_id` 重试调用先做一次只读探针；对单条消息或 `strict_fifo` 通知唤醒直接发起 1-RTT 写入）。无论是新领取，还是此前保存的尝试已部分或全部失效后的重试，每次往返最多返回 16 条消息，不再退回到多往返交互式领取循环；仍有效的 `receive_attempt_id` 重试会原样重放保存的 token 而不领取新消息，且 broker 在返回任何 Peek-Lock HTTP `200` 响应前都会重新检查租约是否过期（若尝试在传输途中跨过截止时间则重新回收，部分过期批次中保留仍有效的成员，对刚提交但未返回的过期 token 尝试原子 CAS 回退，若已无有效租约则在远程存储返回 `503 outcome_unknown`、在本地存储返回 `500 internal`——写入已提交后绝不返回 `503 unavailable`；远程 `ReceiveDeferred` 每次 1-RTT Hrana 事务同样最多批量处理 16 个不重复序号；参见 [turso.md](turso.md)）。",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "site/i18n/zh-CN/docs/api-reference.md",
@@ -1310,6 +1593,13 @@
     "reason": "Fixed capability-introduction, withdrawal, migration or older-release behavior; retain its exact version and review the surrounding compatibility statement."
   },
   {
+    "source": "site/i18n/zh-CN/docs/api-reference.md",
+    "text": "| 503 | `unavailable` | 未提交任何写入的临时 broker 不可用（`mqlite.ErrUnavailable`）：包括 broker 优雅排空在 `Receive` 第一次 领取 前将其拦截（v0.4.3+），以及远程写入准入背压和已确认的提交前／执行前争用重试耗尽（v0.4.4+——v0.4.3 在提交前争用耗尽时返回 `500 internal`）。响应包含 `Retry-After: 1`（启用 CORS 时也向浏览器代码公开）。调用方可按退避策略重试；对于 `Receive`，应使用**同一** `receive_attempt_id` 重试，因为本请求本身可能正重放此前响应丢失的 领取。已经完成一次确认空轮次的长轮询则以 `200` 和空 `messages` 列表唤醒。 |",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
     "source": "site/i18n/zh-CN/docs/benchmark.md",
     "text": "在使用 Go 1.26.9 的 Apple M1 Pro 上，最终记录的创建/删除生命周期中位数为：保留 100 个订阅时 323.955 µs，保留 10,000 个订阅时 328.866 µs（1.015×）。查询含精确总数的 100 项页面，在 1,000 个订阅时测得 0.652 ms，在 10,000 个订阅时测得 5.168 ms。一次含 5,000 条排队消息的冒烟测试在 3.203 ms 内确认强制删除，并在一轮耗时 29.367 ms 的维护中完成收敛。这些控制平面测量未发现明显的生命周期性能回归，但精确计数的开销会随清单规模增长；不要把 10,000 个订阅的安全上限当成低延迟保证。",
     "occurrence": 1,
@@ -1332,11 +1622,11 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/cli.md",
-    "text": "本文档介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md)。下文所述的跨调用本地结算和保留租约的维护行为不包含在 v0.4.2 中；如果使用该版本的已安装二进制程序，请参阅[该 tag 对应的 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/cli.md)。另见 [CHANGELOG.md](../CHANGELOG.md)。",
+    "text": "本文档记录 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/cli.md)，已安装的 v0.4.3 二进制程序请见 [v0.4.3 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md)。下文所述的跨调用本地结算和保留租约的维护行为不包含在 v0.4.2 中；如果使用该版本的已安装二进制程序，请参阅[该 tag 对应的 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/cli.md)。另见 [CHANGELOG.md](../CHANGELOG.md)。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/cli.md",
@@ -1361,11 +1651,11 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/concepts.md",
-    "text": "本文介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 核心概念](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/concepts.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的核心概念](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/concepts.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。",
+    "text": "本文介绍 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 核心概念](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/concepts.md)，已安装的 v0.4.3 发行版请见 [v0.4.3 核心概念](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/concepts.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的核心概念](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/concepts.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/concepts.md",
@@ -1383,11 +1673,11 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/conformance.md",
-    "text": "本规范介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 一致性规范](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/conformance.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的一致性规范](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/conformance.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。",
+    "text": "本规范介绍 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 一致性规范](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/conformance.md)，已安装的 v0.4.3 发行版请见 [v0.4.3 一致性规范](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/conformance.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的一致性规范](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/conformance.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/conformance.md",
@@ -1414,10 +1704,10 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/dependencies.md",
-    "text": "只调用 broker 的应用可以改用官方的 [MQLite Remote Client for Go](https://github.com/mqlitehq/mqlite-go)。其模块路径仍为 `github.com/mqlitehq/mqlite-go`；已发布版本 `v0.1.2` 的源码最低要求是 Go 1.13，且仅使用标准库，因此不会链接嵌入式引擎、SQLite、libSQL/Turso 或 CGO。",
+    "text": "只调用 broker 的应用可以改用官方的 [MQLite Remote Client for Go](https://github.com/mqlitehq/mqlite-go)。其模块路径仍为 `github.com/mqlitehq/mqlite-go`；版本 `v0.1.3`（与 `v0.1.2` 一样）的源码最低要求是 Go 1.13，且仅使用标准库，因此不会链接嵌入式引擎、SQLite、libSQL/Turso 或 CGO。",
     "occurrence": 1,
     "kind": "upstream",
-    "reason": "Published companion v0.1.2; its public Go module, CLI and eight-scenario broker v0.4.3 integration were verified after publication. The companion Go 1.13 source floor remains unchanged."
+    "reason": "Remote-only companion source compatibility or exact published v0.1.3 companion-release reference, independent of the main module floor. The whole-site release checklist also reviews pinned SDK installation examples."
   },
   {
     "source": "site/i18n/zh-CN/docs/dependencies.md",
@@ -1455,13 +1745,6 @@
     "kind": "source-go",
     "reason": "Current module and compatibility-CI floor. Recheck against go.mod; preserve any separate historical linker or upstream-version fact in the same context.",
     "reviewedValue": "1.21"
-  },
-  {
-    "source": "site/i18n/zh-CN/docs/dependencies.md",
-    "text": "容器操作系统软件包与 Go 依赖属于不同的安全边界。运行时镜像会先在受支持的 Alpine 分支内升级已安装的 APK 软件包，再添加证书和时区数据。受支持的基础镜像标签也可能包含较旧软件包：Alpine 3.24.1 包含 OpenSSL 3.5.7，而其软件仓库提供了修复 [CVE-2026-14456](https://openssl-library.org/news/secadv/20260813.txt) 的 3.5.8 补丁。现有 Docker CI 任务使用经过校验和验证的 Trivy 发行版和最新漏洞数据库，独立于 `govulncheck` 扫描实际镜像中的操作系统软件包。HIGH/CRITICAL 漏洞会使任务失败，不排除任何安全公告；JSON 报告作为 artifact 保留。更新扫描器时，应先审阅官方发行说明，再同时更新版本和校验和。CI 与发布镜像构建均绕过运行时阶段缓存，确保即使基础标签未变也会执行 APK 升级。最终发布候选的确切镜像在晋级前也必须通过操作系统扫描。MQLite 的静态 Go 二进制并不链接这些系统 OpenSSL 库，但这不能作为发布可避免的运行时漏洞软件包的理由。",
-    "occurrence": 1,
-    "kind": "historical",
-    "reason": "Fixed capability-introduction, withdrawal, migration or older-release behavior; retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "site/i18n/zh-CN/docs/dependencies.md",
@@ -1523,19 +1806,19 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "> 当前已发布版本为 **v0.4.3**，默认端口为 **6754**，schema token 为 **7**。",
+    "text": "> 本源码面向 **v0.4.4**，默认端口为 **6754**，schema token 为 **7**。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "> [发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3)提供各平台归档、校验和与验证范围说明。",
+    "text": "> 使用下方示例中的准确 v0.4.4 二进制或镜像前，请先在 [v0.4.4 发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
@@ -1581,27 +1864,27 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "# Published v0.4.3, default port 6754",
+    "text": "# v0.4.4 release target, default port 6754",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "ghcr.io/mqlitehq/mqlite:0.4.3",
+    "text": "ghcr.io/mqlitehq/mqlite:0.4.4",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "- 生产环境固定使用准确的 `0.4.3`。镜像 `>= 0.3.0` 监听 `6754`；",
+    "text": "- 生产环境固定使用准确的 `0.4.4`。镜像 `>= 0.3.0` 监听 `6754`；",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
@@ -1612,11 +1895,11 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "image = \"ghcr.io/mqlitehq/mqlite:0.4.3\"   # exact published version",
+    "text": "image = \"ghcr.io/mqlitehq/mqlite:0.4.4\"   # exact release-target image",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
@@ -1641,11 +1924,11 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "v0.4.0 至 v0.4.3 使用 schema 7。**",
+    "text": "v0.4.0 至 v0.4.4 使用 schema 7。**",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
@@ -1677,27 +1960,35 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.3 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.3",
+    "text": "先在 [Releases](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4) 确认 v0.4.4 已发布，再使用仍受支持的当前 Go 工具链，一次安装准确已发布版本的 broker 和 MCP 命令：",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "go list -m -json github.com/mqlitehq/mqlite@v0.4.3",
+    "text": "go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.4 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.4",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "`mqlite version` 必须报告 `0.4.3`。MCP 客户端检查 `initialize.serverInfo.version`；",
+    "text": "go list -m -json github.com/mqlitehq/mqlite@v0.4.4",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "site/i18n/zh-CN/docs/deployment.md",
+    "text": "`mqlite version` 必须报告 `0.4.4`。MCP 客户端检查 `initialize.serverInfo.version`；",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
@@ -1709,50 +2000,66 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "使用预构建二进制时，从 [v0.4.3 发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3)",
+    "text": "使用预构建二进制时，从 [v0.4.4 发布页](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "与校验和中同名条目一致。独立客户端使用自己的 [v0.1.2 发布页](https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.2)",
+    "text": "与校验和中同名条目一致。独立客户端使用自己的 [v0.1.3 发布页](https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.3)",
     "occurrence": 1,
     "kind": "upstream",
-    "reason": "Published companion v0.1.2; its public Go module, CLI and eight-scenario broker v0.4.3 integration were verified after publication. The companion Go 1.13 source floor remains unchanged."
+    "reason": "Remote-only companion source compatibility or exact published v0.1.3 companion-release reference, independent of the main module floor. The whole-site release checklist also reviews pinned SDK installation examples."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "docker pull ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc",
+    "text": "按 v0.4.4 发布页记录的准确摘要拉取已发布的双平台镜像索引（或解析并固定 `ghcr.io/mqlitehq/mqlite:0.4.4` 的索引摘要）：",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "docker run --rm ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc version",
+    "text": "docker pull ghcr.io/mqlitehq/mqlite:0.4.4@sha256:<published-index-digest>",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/deployment.md",
-    "text": "镜像命令必须报告 `0.4.3`。部署时应记录该摘要；可变的 `latest` 标签不能固定部署身份。",
+    "text": "docker run --rm ghcr.io/mqlitehq/mqlite:0.4.4@sha256:<published-index-digest> version",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "site/i18n/zh-CN/docs/deployment.md",
+    "text": "镜像命令必须报告 `0.4.4`。部署时应记录该摘要；可变的 `latest` 标签不能固定部署身份。",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "site/i18n/zh-CN/docs/deployment.md",
+    "text": "已完成验收的记录与验证边界请参阅 [v0.4.4 发布说明](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)。安装和健康检查不能替代对应用自身工作负载的持续负载验证。",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/examples.md",
-    "text": "这些示例介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 示例](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/examples.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的示例](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/examples.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。",
+    "text": "这些示例覆盖 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 示例](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/examples.md)，已安装的 v0.4.3 发行版请见 [v0.4.3 示例](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/examples.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的示例](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/examples.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/examples.md",
@@ -1763,18 +2070,18 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/examples.md",
-    "text": "本例核心调用也适用于 MQLite Remote Client for Go，即仅标准库、仅远程的配套模块。安装 `github.com/mqlitehq/mqlite-go@v0.1.2`，将导入改为 `mqlite \"github.com/mqlitehq/mqlite-go\"`。它的源码下限为 Go 1.13。同一应用还需要嵌入式、`Observe` 或托管访问密钥管理时，使用下面展示的主模块。",
+    "text": "本例核心调用也适用于 MQLite Remote Client for Go，即仅标准库、仅远程的配套模块。安装 `github.com/mqlitehq/mqlite-go@v0.1.3`，将导入改为 `mqlite \"github.com/mqlitehq/mqlite-go\"`。它的源码下限为 Go 1.13。同一应用还需要嵌入式、`Observe` 或托管访问密钥管理时，使用下面展示的主模块。",
     "occurrence": 1,
     "kind": "upstream",
-    "reason": "Published companion v0.1.2; its public Go module, CLI and eight-scenario broker v0.4.3 integration were verified after publication. The companion Go 1.13 source floor remains unchanged."
+    "reason": "Remote-only companion source compatibility or exact published v0.1.3 companion-release reference, independent of the main module floor. The whole-site release checklist also reviews pinned SDK installation examples."
   },
   {
     "source": "site/i18n/zh-CN/docs/internals.md",
-    "text": "本文介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 内部原理](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/internals.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的内部原理](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/internals.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。",
+    "text": "本文介绍 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 内部原理](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/internals.md)，已安装的 v0.4.3 发行版请见 [v0.4.3 内部原理](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/internals.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的内部原理](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/internals.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/internals.md",
@@ -1883,26 +2190,18 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/operations.md",
-    "text": "本手册介绍已发布 v0.4.3 的行为（端口 6754，schema token 7），并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 运维手册](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/operations.md)。",
+    "text": "本手册记录 `main` 上面向 v0.4.4 发布目标的行为（端口 6754，schema token 7）。打标签后的 v0.4.4 准确快照见 [v0.4.4 运维手册](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/operations.md)，已安装的 v0.4.3 broker 请见 [v0.4.3 运维手册](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/operations.md)，或使用对应已安装二进制的 [v0.4.2 运维手册](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/operations.md)。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/operations.md",
-    "text": "运行已安装的 v0.4.2 二进制时，请使用[对应版本运维手册](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/operations.md)。",
+    "text": "均包含在 v0.4.3 及后续版本中；参见 [CHANGELOG.md](../CHANGELOG.md)。",
     "occurrence": 1,
     "kind": "historical",
-    "reason": "Reviewed installed v0.4.2 documentation baseline retained for operators of that binary."
-  },
-  {
-    "source": "site/i18n/zh-CN/docs/operations.md",
-    "text": "均包含在 v0.4.3 中；参见 [CHANGELOG.md](../CHANGELOG.md)。",
-    "occurrence": 1,
-    "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "site/i18n/zh-CN/docs/operations.md",
@@ -1913,11 +2212,11 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/operations.md",
-    "text": "v0.4.3 保留 v0.4.0 对 v0.3.3 的撤回声明。",
+    "text": "v0.4.4 保留 v0.4.0 对 v0.3.3 的撤回声明。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/operations.md",
@@ -1970,19 +2269,33 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/operations.md",
-    "text": "下面的协同关停和保留租约的重启契约要求 v0.4.3；已安装的 v0.4.2 broker",
+    "text": "下面的协同关停和保留租约的重启契约要求 v0.4.3 或更高版本；已安装的 v0.4.2 broker",
     "occurrence": 1,
-    "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "site/i18n/zh-CN/docs/operations.md",
-    "text": "这些边界描述已发布 v0.4.3 与两个 Go 客户端的托管 `Receiver.Run`。",
+    "text": "这些边界描述 v0.4.4（及 v0.4.3）与两个 Go 客户端的托管 `Receiver.Run`。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "site/i18n/zh-CN/docs/operations.md",
+    "text": "分块 `ReceiveAndDelete + AttemptID` 回执（在 v0.4.4 中引入，schema token 仍为 `7`）会在完整序列化回执超过 `4,500,000` 字节时写入——既包括多消息本地 SQLite 批次（例如四条 1 MiB 消息），也包括远程存储上的超大单条消息。虽然 `schemaVersion` 仍为 `7` 且 v0.4.3 二进制仍能打开该数据库，但较旧的 v0.4.3 解码器期望直接读取消息数组，无法重放分块清单（`invalid response`）。从写入分块回执的构建版本降级回 v0.4.3 之前：",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "site/i18n/zh-CN/docs/operations.md",
+    "text": "3. 仅在所有待处理的 `AttemptID` 重放都结算完成后，再切换至 v0.4.3 二进制。",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "site/i18n/zh-CN/docs/operations.md",
@@ -2084,19 +2397,19 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/retention.md",
-    "text": "本页介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。v0.3.3 已撤回且不受支持；其公开产物仅供取证或兼容性检查，",
+    "text": "本页记录 `main` 上面向 v0.4.4 发布目标的行为。v0.3.3 已撤回且不受支持；其公开产物仅供取证或兼容性检查，",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/retention.md",
-    "text": "不得部署。v0.4.3 保留 v0.4.0 对 v0.3.3 的撤回声明。",
+    "text": "不得部署。v0.4.4 保留 v0.4.0 对 v0.3.3 的撤回声明。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/retention.md",
@@ -2107,11 +2420,11 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/retention.md",
-    "text": "下述工作预算均描述 v0.4.3。",
+    "text": "下述工作预算均描述 v0.4.4（及 v0.4.3）。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/docs/retention.md",
@@ -2129,11 +2442,25 @@
   },
   {
     "source": "site/i18n/zh-CN/docs/turso.md",
-    "text": "本指南介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md)。使用已安装的 v0.4.2 发行版时，请阅读[该标签对应的 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。",
+    "text": "本指南记录 `main` 上面向 v0.4.4 发布目标的行为（包括四级写入准入、`503 unavailable` / `ErrUnavailable` 分类、1-RTT 快速路径、写组合并、有界远程 Peek-Lock 批量领取，以及托管 Go `Receiver` 中逐成员的过期租约隔离）。打标签后的 v0.4.4 准确快照见 [v0.4.4 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/turso.md)，已安装的 v0.4.3 broker 请见 [v0.4.3 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md)，v0.4.2 请见 [v0.4.2 Turso 指南](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md)；各版本的行为变化见 [CHANGELOG.md](../CHANGELOG.md)。",
     "occurrence": 1,
     "kind": "current-release",
-    "reviewedValue": "v0.4.3",
-    "reason": "Reviewed against published broker v0.4.3, its exact tag documents and available archives/image. Historical compatibility, retraction and schema boundaries on this line remain literal. Publication does not imply completion of the waived 24/48-hour qualification."
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "site/i18n/zh-CN/docs/turso.md",
+    "text": "这不意味着同时运行两个 broker 或嵌入式 `Engine` 实例也是安全的。在 v0.4.4+（v0.4.3 中不含此机制）中，单个远程 `Engine` 内的变更操作会经由一个四级有界单写入者 FIFO 准入队列（`renew > urgent > normal > background`，默认等待者上限 `1024`）串行准入，避免并发调用方跨越 HTTP 往返彼此在 `SQLITE_BUSY` 上碰撞；同时普通只读快照（`Peek`、`Stats`、`Observe`、`ListSubscriptionsWithOptions`，以及只读空队列／维护探针）留在连接池的其余连接上执行，不占用写入队列。在 v0.4.4+ 的 `libsql://`（HTTP Hrana）路径上：",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "site/i18n/zh-CN/docs/turso.md",
+    "text": "- **背压与已确认的提交前争用**（v0.4.4+）映射为 `ErrUnavailable`（HTTP `503 unavailable`，附带 `Retry-After: 1`），明确区别于写入可能已提交时的 `ErrOutcomeUnknown`（HTTP `503 outcome_unknown`）。",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "site/i18n/zh-CN/docs/turso.md",
@@ -2201,6 +2528,13 @@
   },
   {
     "source": "site/i18n/zh-CN/llms.txt",
+    "text": "- 存储：本地 SQLite（纯 Go 驱动）或远程 Turso/libSQL。历史上一次同地域 Turso 工作负载测得，单条持久化 Send 的 p50 约为 45 ms；容量规划前应对当前版本、数据库和地域重新测量。两种后端共享成功操作的队列语义、校验、状态转换和逻辑错误；延迟、可用性、远程 outcome_unknown 失败以及存储运维则有不同的适用边界。从 v0.4.4+ 起，远程写入准入背压与已确认的提交前争用返回 HTTP 503 `unavailable`（`ErrUnavailable`、`Retry-After: 1`，可安全退避重试），明确区别于写入可能已提交时的 HTTP 503 `outcome_unknown`（`ErrOutcomeUnknown`）。",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "site/i18n/zh-CN/llms.txt",
     "text": "- 重试：达到 max_delivery_count 的第 N 次普通 Peek-Lock 领取仍是可用的最后一次尝试，可以续锁或完成。这次尝试失败后，Abandon、锁过期或显式回收有效租约会使消息进入死信状态（不是独立队列），不会再进行普通的第 N+1 次领取。ReceiveDeferred 会增加计数，但目前没有最大次数准入检查。Redrive 将死信移回。当前文档对应的源码在普通打开时保留未过期租约；v0.4.2 仍在启动时回收它们。规划维护时，应使用匹配发布版本的操作手册。死信的年龄/数量/字节设置是异步保留目标，因此在有界清理轮次之间，保留数据可能暂时超出限制。",
     "occurrence": 1,
     "kind": "historical",
@@ -2226,6 +2560,14 @@
     "occurrence": 1,
     "kind": "historical",
     "reason": "Fixed capability-introduction, withdrawal, migration or older-release behavior; retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "site/i18n/zh-CN/llms.txt",
+    "text": "- 运维：/ui 嵌入式管理控制台、按需启用且经过认证的 /metrics Prometheus（包括每个 RPC 的延迟直方图）、/healthz、面向极简 `FROM scratch` 容器的 `mqlite healthcheck` 及文件加载的 `MQLITE_TOKENS_FILE` / `MQLITE_MONITOR_TOKENS_FILE`、CLI（{{CLI_COUNT}} 个命令，包含 key 子命令组）、MCP 服务端（mqlite-mcp，源码 {{SOURCE_VERSION}}{{SOURCE_STATUS}} 中包含 {{TOOL_COUNT}} 个工具）。本地生产边界是每个持久化 SQLite 文件对应一个 broker；必须演练备份和恢复。网络访问应使用 TLS 和 Bearer 认证。尽管 schema token {{SCHEMA_VERSION}} 与 v0.4.3 相同，v0.4.4 会在超过 4,500,000 字节时写入分块 `ReceiveAndDelete + AttemptID` 回执；降级回 v0.4.3 前应先结清待处理的 `AttemptID` 重放。",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
   },
   {
     "source": "site/i18n/zh-CN/llms.txt",
@@ -2355,6 +2697,13 @@
   },
   {
     "source": "site/templates/llms.txt",
+    "text": "have different envelopes. In v0.4.4+, remote write admission backpressure and",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "site/templates/llms.txt",
     "text": "The documented source preserves unexpired leases on ordinary opens; v0.4.2 still",
     "occurrence": 1,
     "kind": "historical",
@@ -2394,6 +2743,21 @@
     "occurrence": 1,
     "kind": "historical",
     "reason": "Fixed capability-introduction, withdrawal, migration or older-release behavior; retain its exact version and review the surrounding compatibility statement."
+  },
+  {
+    "source": "site/templates/llms.txt",
+    "text": "access. Although schema token {{SCHEMA_VERSION}} is unchanged from v0.4.3, v0.4.4",
+    "occurrence": 1,
+    "kind": "current-release",
+    "reviewedValue": "v0.4.4",
+    "reason": "Canonical v0.4.4 release target, published verification command, container image tag, or v0.4.4+ behavioral note reviewed against the published v0.4.4 release."
+  },
+  {
+    "source": "site/templates/llms.txt",
+    "text": "reconcile pending `AttemptID` replays before downgrading to v0.4.3.",
+    "occurrence": 1,
+    "kind": "historical",
+    "reason": "Fixed capability-introduction, withdrawal, migration, downgrade or older-release reference (v0.4.3 and earlier); retain its exact version and review the surrounding compatibility statement."
   },
   {
     "source": "site/templates/llms.txt",

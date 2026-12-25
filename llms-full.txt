@@ -1,16 +1,17 @@
 mqlite main — full documentation bundle.
-Source version: v0.4.3. Latest supported release: [v0.4.3](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3).
-Source includes unreleased changes.
+Source version: v0.4.4. Latest supported release: [v0.4.4](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4).
 These docs track main; consult release notes for published artifacts and upgrade requirements.
 Source of truth: https://github.com/mqlitehq/mqlite/tree/main/docs
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/concepts.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/concepts.md ===== -->
 
 # Core concepts & subscription filters
 
-This document covers released v0.4.3 behavior and follows `main` for later
-documentation corrections. Use the [v0.4.3 concepts](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/concepts.md)
-for the exact release snapshot. For an installed
+This document covers the v0.4.4 release target on `main`. Use the
+[v0.4.4 concepts](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/concepts.md)
+for the v0.4.4 snapshot once tagged, or the
+[v0.4.3 concepts](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/concepts.md)
+for an installed v0.4.3 release. For an installed
 v0.4.2 release, use the [concepts at that tag](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/concepts.md);
 see [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md) for version-specific behavior changes.
 
@@ -589,13 +590,15 @@ network I/O APIs are exposed; `now()` can read the wall clock:
   for the filter rules MQLite guarantees.
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/internals.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/internals.md ===== -->
 
 # How mqlite works — building a reliable queue on one SQLite file
 
-This document covers released v0.4.3 behavior and follows `main` for later
-documentation corrections. Use the [v0.4.3 internals](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/internals.md)
-for the exact release snapshot. For an installed
+This document covers the v0.4.4 release target on `main`. Use the
+[v0.4.4 internals](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/internals.md)
+for the v0.4.4 snapshot once tagged, or the
+[v0.4.3 internals](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/internals.md)
+for an installed v0.4.3 release. For an installed
 v0.4.2 release, use the [internals at that tag](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/internals.md);
 see [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md) for version-specific behavior changes.
 
@@ -1147,7 +1150,7 @@ with the conformance suite as the judge.
 [benchmark.md](https://github.com/mqlitehq/mqlite/blob/main/docs/benchmark.md).*
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/api-reference.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/api-reference.md ===== -->
 
 # mqlite HTTP API reference
 
@@ -1157,15 +1160,20 @@ construction. This document is generated from the wire contract in
 [`wire/wire.go`](https://github.com/mqlitehq/mqlite/blob/main/wire/wire.go) (the single source of truth shared by the broker
 and the Go SDK, so the two can't drift) and the server's error mapping.
 
-This reference documents released v0.4.3 behavior and follows `main` for later
-documentation corrections. Use the [v0.4.3 reference](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md)
-for the exact release snapshot, or the [v0.4.2 reference](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md)
+This reference documents the v0.4.4 release target on `main` (see
+[CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md), including remote write-admission / pre-COMMIT
+`503 unavailable` classification, `X-Mqlite-Server-Elapsed-Ms`, bounded remote
+Peek-Lock batching, and updated managed `Receiver` lease handling). Use the
+[v0.4.4 reference](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/api-reference.md)
+for the v0.4.4 snapshot once tagged, the
+[v0.4.3 reference](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md)
+for an installed v0.4.3 broker, or the
+[v0.4.2 reference](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md)
 for that installed broker. The broker time header, revised Go managed Receiver
 retry and renewal behavior, 1-second through 1-hour queue lock-duration bounds,
-lease-preserving startup, and coordinated shutdown responses documented here
-are included in v0.4.3; see [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md). v0.3.3 is withdrawn
-and unsupported; use the documentation in the v0.3.2 tag when working with its
-smaller management surface.
+lease-preserving startup, and coordinated shutdown responses are included in
+v0.4.3 and later. v0.3.3 is withdrawn and unsupported; use the documentation in the
+v0.3.2 tag when working with its smaller management surface.
 
 Every RPC body must be exactly one non-null JSON object, including operations
 whose request is otherwise empty (`{}`). Unknown fields and data after that object
@@ -1195,6 +1203,11 @@ values replace earlier ones, while repeated object and map values may merge.
   used for lease, TTL, scheduling, and settlement decisions. The managed Go
   client trusts it only on successful broker responses and maps absolute lease
   deadlines onto its local monotonic clock with a conservative transport budget.
+  `X-Mqlite-Server-Elapsed-Ms` is the whole-millisecond lower bound on monotonic
+  processing time before that clock stamp. A valid value removes storage and
+  long-poll time from clock uncertainty; renewal scheduling and request budgets
+  still use the full measured RPC duration. Missing, repeated, malformed or
+  excessive elapsed values keep the original full-RTT bound.
   Older clients ignore the additive header. With an older broker, the client can
   use HTTP `Date` at its one-second precision; a short lower bound dominated by
   that precision uses bounded degraded-clock pacing. Without either header the
@@ -1207,7 +1220,7 @@ values replace earlier ones, while repeated object and map values may merge.
   fail closed when it cannot prove enough lease remains for a very short lease.
   Raw HTTP callers should preserve one time header, map broker time, or synchronize
   clocks.
-  CORS-enabled brokers expose this header to browser clients.
+  CORS-enabled brokers expose both headers to browser clients.
 - **Sequence numbers** (`seq_number`) are broker-assigned integers, strictly increasing
   and **never reused** (they may gap) — **the handle you settle with**, valid only while
   the message lives. You never set them.
@@ -1240,7 +1253,7 @@ reasonable (they count toward the JSON request you send, not toward the body cap
 | retained subscriptions | 10,000 active + deleting | `MQLITE_MAX_SUBSCRIPTIONS` (serve) / `Options.MaxSubscriptions` or `WithMaxSubscriptions` (embedded) |
 | filter `expr` source | capped length + AST node count | internal (see [concepts.md](https://github.com/mqlitehq/mqlite/blob/main/docs/concepts.md#subscription-filters-expr)) |
 
-v0.4.3 applies a 32 MiB serialization-accounting threshold to
+v0.4.3 and later apply a 32 MiB serialization-accounting threshold to
 new Peek, Receive, and ReceiveDeferred batches. The accounting includes message
 bodies, base64 expansion, JSON escaping and metadata. The engine returns the
 message that reaches the threshold, then stops before claiming another one;
@@ -1585,6 +1598,22 @@ is terminal. Renew and settlement use separate retry policies.
   `receive_attempt_id` (string, optional idempotency key —
   a Peek-Lock retry replays the same batch while all saved leases remain valid;
   Receive-and-Delete replays its tokenless saved response).
+  On a remote Turso/libSQL broker (v0.4.4+), Peek-Lock `Receive` uses
+  a bounded fast path of up to 16 messages per storage write round trip (with
+  one read-only probe first for batch, send-first, or `receive_attempt_id`
+  retry calls, and direct 1-RTT writes for single-message / `strict_fifo`
+  notification wakes). Both fresh claims and retries whose previous saved
+  attempt became partially or fully invalidated return at most 16 messages per
+  round trip rather than falling back to a multi-round-trip interactive claim
+  loop; valid live `receive_attempt_id` retries replay their saved tokens in
+  place without claiming new messages, and the broker re-checks lease expiry
+  before returning any Peek-Lock HTTP `200` response (reclaiming an attempt that
+  crossed its deadline in flight, preserving still-live members in partial-expiry
+  batches, attempting atomic CAS revert of freshly committed unreturned expired
+  tokens, and returning `503 outcome_unknown` on remote stores or `500 internal`
+  on local stores — never `503 unavailable` after a committed write — if no live
+  leases remain; remote `ReceiveDeferred` batches up to 16 unique sequence numbers
+  per 1-RTT Hrana transaction; see [turso.md](https://github.com/mqlitehq/mqlite/blob/main/docs/turso.md)).
 - **Response** `ReceiveResponse`: `messages` ([Message]) — each carries a
   `lock_token` to settle with (peek-lock mode).
 
@@ -1704,7 +1733,9 @@ it. And `ok=true` means the lease was live **when the broker's statement finishe
 answer reaches you. The result still has to be mapped, encoded and travel back, so on a very short
 lease it can lapse on the way. Current brokers return `X-Mqlite-Server-Time-Ms` from the same clock
 as the lease; the managed Receiver combines that observation with local monotonic time and a
-conservative transport budget instead of directly comparing two hosts' wall clocks. It performs a
+conservative transport budget instead of directly comparing two hosts' wall clocks.
+A validated `X-Mqlite-Server-Elapsed-Ms` excludes processing from clock uncertainty;
+the full RPC duration remains available for renewal timing. It performs a
 bounded synchronous Renew before dispatch when a deadline is unusable, separates renewal cadence
 from the request watchdog, reserves two observed round trips for the next request, and never extends
 a lease merely because the local wall clock falls in a wide uncertainty interval. A confirmed exact
@@ -1770,6 +1801,11 @@ Browse without locking or settling (triage; recover a deferred seq).
   default 32, max 1000).
 - **Response** `PeekResponse`: `messages` ([Message], includes `state` +
   `dead_letter_reason`/`description`).
+- **Concurrency note**: `Peek` is a diagnostic browse operation. On remote
+  libSQL/Turso backends, large multi-message responses may paginate across
+  multiple read-only queries (`from_seq` progression with adaptive halving when
+  a provider rejects an oversized response); concurrent consumes and enqueues
+  between pages are not isolated to a single atomic point-in-time snapshot.
 
 ### Stats
 
@@ -1942,7 +1978,7 @@ Config is **queue-level**: it's set here, not per `Send`/`Receive`.
 |---|---|---|---|
 | `kind` | string | `queue` | `queue` (normal). `subscription` can reconfigure an existing legitimate backing queue through the advanced engine/wire surface, but cannot create a backing queue without a topic mapping; use `Subscribe` to create one. |
 | `lock_duration_ms` | int (ms) | `30000` (30s) | the **peek-lock window**. At `locked_until_ms`, new settlement and renewal fail immediately; the reaper later returns the row to `active` below the delivery limit or dead-letters it at the limit. `Renew` uses this duration to extend the same live attempt; the committed deadline is never earlier than the existing one. There is **no per-`Receive` override** — it's fixed by the queue. `0` selects the 30s default; an explicit value must be from `1000` through `3600000` (1s–1h), inclusive. Existing databases with an older value outside that range still open, but an explicit reconfiguration must satisfy the range. Upgrade and reconfiguration do not rewrite or shorten a `locked_until_ms` already issued to a consumer. |
-| `max_delivery_count` | int | `10` | ordinary delivery-attempt budget. The Nth ordinary Peek-Lock `Receive` is a usable final attempt; it is dead-lettered with `reason=MaxDeliveryCountExceeded` only if that locked attempt is abandoned, its lease expires, or it is recovered on startup at `delivery_count >= N`. `ReceiveDeferred` increments the count but currently does not use N as an admission check. `0` → the default of 10. |
+| `max_delivery_count` | int | `10` | ordinary delivery-attempt budget. The Nth ordinary Peek-Lock `Receive` is a usable final attempt; it is dead-lettered with `reason=MaxDeliveryCountExceeded` only if that locked attempt is abandoned, its lease expires (including expiry in transit or before handler dispatch / initial confirmation), or it is recovered on startup at `delivery_count >= N`. `ReceiveDeferred` increments the count but currently does not use N as an admission check. `0` → the default of 10. |
 | `default_ttl_ms` | int (ms) | `0` = unlimited | default **and ceiling** for message TTL. A shorter positive Send `ttl_ms` is honored; a longer one is capped. For a scheduled Send the effective TTL starts at scheduled visibility. On expiry normal delivery ends and the message goes to the DLQ or is discarded — see `dead_letter_on_expire`. |
 | `dead_letter_on_expire` | bool | `true` | on TTL expiry: `true` → move to the DLQ; `false` → discard silently. |
 | `dedup_window_ms` | int (ms) | `0` = **off** | duplicate-detection window. `0` disables dedup entirely (then `message_id` is just metadata). `>0` collapses repeats of the same `message_id` within the window — see [The `Message` object → `message_id`, dedup & uniqueness](#message_id-dedup--uniqueness). |
@@ -2210,7 +2246,7 @@ status. A `not_found` response may add an optional `resource` discriminator
 | 429 | `resource_exhausted` | the active plus deleting subscription capacity is full (`mqlite.ErrSubscriptionLimit`) |
 | 413 | `message_too_large` | a message body over `MaxMessageBytes` (default 1 MiB), or request decoding that exceeds `server.MaxBodyBytes` (default 32 MiB) |
 | 499 | `canceled` | the request context was canceled. A managed Receiver whose own context is still live treats a received 499 as transient and retries the same Receive attempt. Caller cancellation stops Receive retries and cancels handler contexts; `Run` still joins active handlers, renewals, and bounded cleanup settlement before returning. See [consumer stop boundaries](https://github.com/mqlitehq/mqlite/blob/main/docs/operations.md#consumer-stops-and-host-interruptions). |
-| 503 | `unavailable` | graceful broker drain fenced a `Receive` before its first claim round. The response includes `Retry-After: 1` (also exposed to browser code when CORS is enabled); retry with the **same** `receive_attempt_id`, because this request may itself be replaying a claim whose earlier response was lost. A long poll that had already completed a confirmed empty round instead wakes with `200` and an empty `messages` list. |
+| 503 | `unavailable` | temporary broker unavailability where no write was committed (`mqlite.ErrUnavailable`): graceful broker drain fencing a `Receive` before its first claim round (v0.4.3+), plus remote write admission backpressure and confirmed pre-COMMIT/pre-execution contention exhaustion (v0.4.4+ — v0.4.3 returned `500 internal` on exhausted pre-COMMIT contention). The response includes `Retry-After: 1` (also exposed to browser code when CORS is enabled). Callers may retry with backoff; for `Receive`, retry with the **same** `receive_attempt_id`, because this request may itself be replaying a claim whose earlier response was lost. A long poll that had already completed a confirmed empty round instead wakes with `200` and an empty `messages` list. |
 | 503 | `outcome_unknown` | a remote (Turso/libSQL) write lost its commit acknowledgement — it **may or may not** have applied. **Do not blindly retry**; reconcile messages by `message_id`/dedup, or key operations by their retained public key ID (`mqlite.ErrOutcomeUnknown`). Only occurs against a remote store, never a local file/`:memory:`. |
 | 500 | `internal` | unexpected server error |
 
@@ -2220,7 +2256,7 @@ Go SDK treats every HTTP 5xx received for a lifecycle delete as
 intermediary may have generated that response after the broker committed.
 
 The Go SDK re-exports sentinel errors such as `mqlite.ErrLockLost`,
-`ErrDedupConflict`, `ErrInvalidArgument` and `ErrOutcomeUnknown`, so `errors.Is`
+`ErrDedupConflict`, `ErrInvalidArgument`, `ErrUnavailable` and `ErrOutcomeUnknown`, so `errors.Is`
 works in both embedded and client mode. An accepted queue or subscription
 deletion is a successful operation even when its typed HTTP result is
 `state:"deleting"`.
@@ -2238,13 +2274,15 @@ returned no JSON error code. Redirect errors report only the status and never co
 the untrusted `Location` value into the error.
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/cli.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/cli.md ===== -->
 
 # CLI reference (`mqlite`)
 
-This reference documents released v0.4.3 behavior and follows `main` for later
-documentation corrections. Use the [v0.4.3 CLI reference](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md)
-for the exact release snapshot. Cross-invocation
+This reference documents the v0.4.4 release target on `main`. Use the
+[v0.4.4 CLI reference](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/cli.md)
+for the v0.4.4 snapshot once tagged, or the
+[v0.4.3 CLI reference](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md)
+for an installed v0.4.3 binary. Cross-invocation
 local settlement and lease-preserving maintenance below are not included in
 v0.4.2; use the [CLI reference at that tag](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/cli.md)
 for that installed binary. See [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md).
@@ -2337,6 +2375,18 @@ The listen address may also come from **`MQLITE_ADDR`** (precedence: `--addr` >
 `MQLITE_ADDR` > `:6754`; a blank value is rejected). With auth disabled
 (`MQLITE_TOKENS=off`) the broker **refuses a non-loopback bind** unless
 `--insecure-allow-remote` is passed, and **`MQLITE_CORS` defaults to off**.
+Mounted secret files can be loaded directly via **`MQLITE_TOKENS_FILE`** and
+**`MQLITE_MONITOR_TOKENS_FILE`** (without a shell wrapper); setting both an
+environment variable and its `*_FILE` companion, or pointing at an empty or
+unreadable file, fails startup.
+
+### `healthcheck` — probe broker liveness
+```bash
+mqlite healthcheck [--url http://127.0.0.1:6754/healthz] [--timeout 3s]
+```
+Sends an unauthenticated `GET` to `/healthz` (default derived from `MQLITE_ADDR`
+or `http://127.0.0.1:6754/healthz`) and exits `0` only on HTTP `200`, allowing
+minimal `FROM scratch` container healthchecks with no external tools.
 
 Serves the RPC API, the open `/` + `/healthz`, and — unless `MQLITE_UI=off` —
 the embedded admin console at `/ui`. With the console enabled, opening `/` in an
@@ -2726,7 +2776,7 @@ See also: [api-reference.md](https://github.com/mqlitehq/mqlite/blob/main/docs/a
 [examples.md](https://github.com/mqlitehq/mqlite/blob/main/docs/examples.md) (Go SDK).
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/access-keys.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/access-keys.md ===== -->
 
 # Access keys
 
@@ -2904,7 +2954,7 @@ revocation state or discard newer credentials. Review keys using a configured
 administrator before reopening traffic. See [backup and upgrade procedures](https://github.com/mqlitehq/mqlite/blob/main/docs/operations.md).
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/deployment.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/deployment.md ===== -->
 
 # Deploying mqlite
 
@@ -2956,10 +3006,10 @@ and error reference: [api-reference.md](https://github.com/mqlitehq/mqlite/blob/
 ## Docker / GHCR
 
 > **Version and upgrade compatibility.**
-> The published release is **v0.4.3**, with default port **6754** and
-> schema token **7**. Its [release page](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3)
-> contains the platform archives, checksums and qualification limits. The examples
-> below use that exact version. v0.3.3 is withdrawn, unsupported, and retracted by
+> This source targets **v0.4.4**, with default port **6754** and
+> schema token **7**. Confirm its tag, archives, checksums and qualification
+> scope on the [v0.4.4 release page](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)
+> before using the exact v0.4.4 binary or image in these examples. v0.3.3 is withdrawn, unsupported, and retracted by
 > v0.4.0 and later; its public assets and exact image remain available for
 > forensic or compatibility inspection and must not be deployed.
 >
@@ -2979,21 +3029,21 @@ remain `manage` operations. Browser root requests that explicitly prefer HTML
 enter the enabled console, while curl and JSON clients retain the discovery
 response. The wire contract is unchanged and no database rebuild is required.
 
-The published image is multi-arch (amd64 + arm64). To run that version:
+The target image is multi-arch (amd64 + arm64); confirm publication before running:
 
 ```bash
-# Published v0.4.3, default port 6754
+# v0.4.4 release target, default port 6754
 docker run -d --name mqlite -p 6754:6754 \
   -v mqlite-data:/data \
   -e MQLITE_DB=file:/data/mq.db \
   -e MQLITE_TOKENS=mqk_prod_CHANGEME \
   -e MQLITE_MONITOR_TOKENS=mqk_monitor_CHANGEME \
   -e MQLITE_SYNC=FULL \
-  ghcr.io/mqlitehq/mqlite:0.4.3
+  ghcr.io/mqlitehq/mqlite:0.4.4
 ```
 
 - The named volume `mqlite-data` persists the SQLite file across restarts.
-- Pin exact `0.4.3` in production. Images `>= 0.3.0` listen on `6754`;
+- Pin exact `0.4.4` in production. Images `>= 0.3.0` listen on `6754`;
   **`0.2.x` and earlier listen on `8080`**.
 - Verify: `curl http://localhost:6754/` (discovery card) and `/healthz`. Metrics is
   disabled by default. For a private broker or an ingress that blocks public
@@ -3001,6 +3051,12 @@ docker run -d --name mqlite -p 6754:6754 \
   Scraping uses the same API port; enabled discovery includes `"metrics":"/metrics"`.
   With the console enabled, opening the root URL in a browser redirects to `/ui/`;
   curl and JSON clients continue to receive the discovery card.
+- **Unreleased demo/canary builds:** official releases always report the tagged
+  `internal/version.Version` constant and never set `BuildVersion`. When building
+  an unreleased demo or canary binary from source, you may pass
+  `-ldflags "-X github.com/mqlitehq/mqlite/internal/version.BuildVersion=<label>"`
+  so `/`, `/Status`, `/Observe`, and `mqlite version` clearly distinguish it from
+  published releases; never pass `BuildVersion` in official release pipelines.
 
 ## Fly.io (minimal cost)
 
@@ -3012,7 +3068,7 @@ app            = "your-mqlite"
 primary_region = "sin"            # pick a region near you
 
 [build]
-  image = "ghcr.io/mqlitehq/mqlite:0.4.3"   # exact published version
+  image = "ghcr.io/mqlitehq/mqlite:0.4.4"   # exact release-target image
 
 [env]
   MQLITE_DB = "file:/data/mq.db"            # SQLite on the persistent volume
@@ -3029,10 +3085,33 @@ primary_region = "sin"            # pick a region near you
   auto_start_machines  = true               # start on the next request
   min_machines_running = 0                  # scale to zero
 
+  [http_service.concurrency]
+    type       = "requests"                 # long-poll Receive holds an in-flight request for its wait window
+    soft_limit = 160                        # avoid low connection-based limits starving sends
+    hard_limit = 200                        # size above peak long-poll consumers + active callers
+
 [[vm]]
   size   = "shared-cpu-1x"                  # lowest shared CPU
   memory = "256mb"                          # lowest memory
 ```
+
+> **Concurrency limit sizing & always-on vs. scale-to-zero:** According to
+> [Fly.io's configuration reference](https://docs.fly.io/reference/configuration/#the-services-concurrency-section),
+> omitting `[http_service.concurrency]` defaults to `type = "connections"` with
+> `soft_limit = 20` and no hard limit unless explicitly configured, while
+> existing or template-created Machines may carry an explicit `hard_limit`
+> (for example `25`). Always inspect your deployed Machine's actual
+> `concurrency` settings rather than assuming defaults. Each idle long-poll
+> `Receive` holds an in-flight request/connection for up to its configured wait
+> window (up to 20 s); if a low connection cap is hit, Fly Proxy queues new
+> requests before they reach `mqlite`, which can stall or time out `Send` calls
+> and `/healthz` probes even while the broker is otherwise idle. Use
+> `type = "requests"` and size `soft_limit` / `hard_limit` above your peak
+> long-poll consumer count plus expected burst callers, staying within your
+> Machine's CPU and memory budget. Note also that the recipe above uses
+> `auto_stop_machines = "stop"` and `min_machines_running = 0` (scale-to-zero);
+> for an always-on single-Machine broker with persistent long-poll consumers,
+> set `auto_stop_machines = "off"` and `min_machines_running = 1`.
 
 ```bash
 fly apps create your-mqlite
@@ -3126,7 +3205,7 @@ online snapshots, offline directory copies, isolated restore validation and roll
 Use a fresh restore directory so an old WAL/SHM cannot attach to the snapshot.
 
 **v0.2.0 databases use schema 2; v0.3.0/v0.3.1/v0.3.2 and withdrawn
-v0.3.3 use schema 5; v0.4.0 through v0.4.3 use schema 7.**
+v0.3.3 use schema 5; v0.4.0 through v0.4.4 use schema 7.**
 Intermediate untagged lifecycle builds used schema 6. There is no in-place
 migration between these tokens. Before testing a different token, account for
 retained work in every state, keep the old binary/database pair and a consistent
@@ -3163,43 +3242,46 @@ cross-process ownership.
 
 ## Verify the published release
 
-Use a supported current Go toolchain to install the exact published broker and
-MCP commands together:
+Confirm that v0.4.4 is published on
+[Releases](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4), then use a
+supported current Go toolchain to install the exact published broker and MCP
+commands together:
 
 ```sh
-go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.3 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.3
+go install github.com/mqlitehq/mqlite/cmd/mqlite@v0.4.4 github.com/mqlitehq/mqlite/cmd/mqlite-mcp@v0.4.4
 mqlite version
-go list -m -json github.com/mqlitehq/mqlite@v0.4.3
+go list -m -json github.com/mqlitehq/mqlite@v0.4.4
 ```
 
 Use the installed binaries from `GOBIN`, or `$(go env GOPATH)/bin` when `GOBIN`
-is unset. `mqlite version` must report `0.4.3`. MCP clients check
+is unset. `mqlite version` must report `0.4.4`. MCP clients check
 `initialize.serverInfo.version`; `mqlite-mcp` has no `--version` flag.
 The Go 1.21 source floor is independent of the supported toolchain used to build
 production binaries.
 
 For prebuilt binaries, download the OS/architecture archive and `checksums.txt`
-from the [v0.4.3 release](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3).
+from the [v0.4.4 release](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4).
 Verify the archive's SHA256 against its matching named entry before extracting
 and running the binary. The standalone client uses its own
-[v0.1.2 release](https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.2) and
+[v0.1.3 release](https://github.com/mqlitehq/mqlite-go/releases/tag/v0.1.3) and
 `SHA256SUMS`; it is a separate module and executable.
 
-The published dual-platform image index is pinned by this digest:
+Pull the published dual-platform image index by the exact digest recorded on
+the v0.4.4 release page (or resolve and pin the index digest of
+`ghcr.io/mqlitehq/mqlite:0.4.4`):
 
 ```sh
-docker pull ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc
-docker run --rm ghcr.io/mqlitehq/mqlite:0.4.3@sha256:5b142d101a41406c587729a8c235a35ff45f817e95f3c569544a11d4d0963cdc version
+docker pull ghcr.io/mqlitehq/mqlite:0.4.4@sha256:<published-index-digest>
+docker run --rm ghcr.io/mqlitehq/mqlite:0.4.4@sha256:<published-index-digest> version
 ```
 
-The image command must report `0.4.3`. Record the digest with the deployment;
+The image command must report `0.4.4`. Record the digest with the deployment;
 a mutable `latest` tag is not a fixed deployment identity.
 
-The release notes disclose the maintainer-approved bounded qualification:
-complete regression/CI and integration, a 60-minute local workload and a
-30-minute direct-engine Turso workload. The planned 24/48-hour acceptance and
-eight spaced Turso windows were not completed. Installation and health checks
-do not replace sustained-load qualification for an application's workload.
+Consult the [v0.4.4 release notes](https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4)
+for the completed qualification record and verification boundaries. Installation
+and health checks do not replace sustained-load qualification for an
+application's workload.
 
 ## Verify any deploy
 
@@ -3230,7 +3312,7 @@ curl -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
 - [ ] Enable `MQLITE_METRICS=on` for authenticated Prometheus scraping on the API port; use private routing or public-ingress path filtering to keep `/metrics` private — see [observability.md](https://github.com/mqlitehq/mqlite/blob/main/docs/observability.md).
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/observability.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/observability.md ===== -->
 
 # Observability
 
@@ -3778,7 +3860,7 @@ An occupied-resource or capacity rejection is an application outcome, not a
 storage failure.
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/observability-cloud.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/observability-cloud.md ===== -->
 
 # Cloud and Kubernetes monitoring
 
@@ -3927,21 +4009,23 @@ validation steps. Local integration evidence must not be presented as a managed-
 deployment test.
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/operations.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/operations.md ===== -->
 
 # Production operations
 
-This runbook documents released v0.4.3 behavior (port 6754, schema token 7) and
-follows `main` for later documentation corrections. Use the
+This runbook documents the v0.4.4 release target on `main` (port 6754, schema
+token 7). Use the
+[v0.4.4 runbook](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/operations.md)
+for the v0.4.4 snapshot once tagged, the
 [v0.4.3 runbook](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/operations.md)
-for the exact release snapshot.
-Use the [v0.4.2 runbook](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/operations.md)
+for an installed v0.4.3 broker, or the
+[v0.4.2 runbook](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/operations.md)
 when operating that binary. In particular, lease-preserving startup and local
 maintenance, coordinated broker shutdown, and the revised managed Receiver
-behavior below are included in v0.4.3; see [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md).
+behavior below are included in v0.4.3 and later; see [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md).
 v0.3.3 is withdrawn and
 unsupported; its public assets and exact image remain available for forensic or
-compatibility inspection and must not be deployed. v0.4.3 retains v0.4.0's
+compatibility inspection and must not be deployed. v0.4.4 retains v0.4.0's
 retraction of v0.3.3. Upgrading from v0.3.2 or another schema-5 release
 requires a fresh database as described below.
 Runtime-managed access keys require v0.3.1; v0.3.0 supports configured tokens only.
@@ -4050,10 +4134,12 @@ restore test.
 ## Graceful broker shutdown
 
 The coordinated shutdown and lease-preserving restart contract below requires
-v0.4.3; an installed v0.4.2 broker does not provide these guarantees.
+v0.4.3 or later; an installed v0.4.2 broker does not provide these guarantees.
 It also does not drain application consumers. Canceling `Receiver.Run` cancels
-its in-flight handler contexts. `Run` still waits for handlers and settlement to
-return, but offers no grace period for handlers to finish before cancellation.
+its in-flight handler contexts. `Run` still waits for handlers, renewal shutdown
+and settlement to return, including up to 30 seconds of terminal confirmation
+after each handler returns. It offers no grace period for handlers to finish
+before cancellation; a callback or transport that ignores context can wait longer.
 Interrupted deliveries can consume delivery attempts or reach the DLQ at the
 configured limit. Quiesce and drain consumers at the application layer before
 canceling them when a planned consumer stop must finish its work.
@@ -4091,8 +4177,19 @@ listener is ready, including database open and schema checks. The default lease
 is 30 seconds; use a longer configured lease when measured remote-store restart
 time and renewal/settlement latency need more margin.
 The managed Go clients also have bounded renewal and settlement retry budgets:
-terminal Complete/Abandon cleanup gets up to five seconds in total, including the
-first request and all replays. Returning before lease
+terminal Complete/Abandon confirmation gets up to 30 seconds from handler return,
+including the renewal handoff, first request, all replays and backoff, with at most
+fifteen seconds per settlement request. The same queue, sequence, token, operation
+and arguments are reused; confirmation does not rerun the handler. An exhausted
+transient confirmation reports `ErrOutcomeUnknown` through `WithErrorHandler` and
+preserves the final cause for `errors.Is`/`errors.As`. If the budget expires while
+joining the handling heartbeat, no new settlement is sent; expiry before any
+settlement request does not imply an unknown settlement outcome. Definitive errors
+such as `ErrLockLost` are reported unchanged without retry; permanent errors also
+stop `Run`. The budget does not itself extend a lease (with auto-renew enabled, the
+heartbeat continues within that same bounded confirmation phase); an exact retained
+receipt may confirm a previously committed effect after the original lease expires,
+while a new effect still requires a live token. Returning before lease
 expiry is therefore necessary but not sufficient to preserve a particular
 handler's settlement; an exhausted retry budget does not resume automatically
 when the broker later returns. Retaining a valid token does not guarantee that an
@@ -4150,7 +4247,7 @@ shutdown behavior does not make overlapping brokers safe.
 
 ## Consumer stops and host interruptions
 
-These boundaries describe released v0.4.3 and both Go clients' managed
+These boundaries describe v0.4.4 (and v0.4.3) and both Go clients' managed
 `Receiver.Run`. The SDK does not install process signal handlers. The host
 application decides how SIGINT/SIGTERM, stdin EOF, and platform grace periods
 affect its contexts; `Consumer.Shutdown` and a stop-admission-then-drain API are
@@ -4161,7 +4258,7 @@ automatic context cancellation; `mqlite serve` does not read stdin.
 |---|---|
 | Broker stops and restarts within the remaining lease | A live Receiver retries and can reuse the persisted token. Renewal and settlement must also finish inside their retry budgets. Keep a single active broker and leave the Receiver's controlling context live. |
 | Broker outage reaches lease expiry | The original token cannot renew or create a new settlement effect. The delivery returns to active below `MaxDeliveryCount`, or enters the DLQ at the limit. A retained exact-request receipt can still confirm an earlier committed settlement. |
-| Application cancels `Run` | Receive retries stop and handler/renewal contexts are canceled immediately. `Run` still waits for workers and cleanup. A returning handler's `nil` result requests Complete; a non-nil result requests Abandon on a fresh context with up to five seconds, unless terminal renewal failure already made settlement unsafe. Cancellation offers no handler grace period. |
+| Application cancels `Run` | Receive retries, handler contexts and handling-phase heartbeats are canceled immediately. `Run` still joins workers and bounded terminal confirmation (up to 30 seconds from handler return, with at most fifteen seconds per settlement request). An auto-renewing delivery that has entered settlement keeps its heartbeat within that confirmation budget. Cancellation offers no handler grace period. |
 | Handler, error callback, or custom transport ignores cancellation | Shutdown can remain blocked while joining that work. Context cancellation is cooperative; it is not a goroutine kill or a hard return deadline. |
 | Application calls a Close method | `Receiver.Close` is a no-op; `Client.Close` releases only SDK-owned idle HTTP connections. Neither cancels an active Run. `Embedded.Close` joins admitted database work, not application handlers. Cancel and join the Receiver before closing its client or engine. |
 | Consumer is killed, SIGSTOPped, or container-paused while the broker stays available | A killed process cannot settle; a paused process cannot renew. Expired leases follow the ordinary redelivery/DLQ rule. A resumed handler may already have made an external change even though its old token is fenced. |
@@ -4362,6 +4459,23 @@ lease to expire), and verify every queue reports `locked=0`. Do not use an older
 local CLI for inspection or vacuum during a maintenance window that still has live
 tokens.
 
+Chunked `ReceiveAndDelete + AttemptID` receipts (introduced in v0.4.4 on schema
+token `7`) are written whenever a full serialized receipt exceeds `4,500,000`
+bytes — including multi-message local SQLite batches (for example, four 1 MiB
+messages) as well as oversized single messages on remote stores. Although
+`schemaVersion` stays `7` and a v0.4.3 binary can still open the database, the
+older v0.4.3 decoder expects a direct message array and cannot replay a chunked
+manifest (`invalid response`). Before downgrading from a build that writes
+chunked receipts back to v0.4.3:
+
+1. Pause traffic that may issue new `ReceiveAndDelete + AttemptID` calls large
+   enough to trigger chunked receipts.
+2. Keep a new-version instance running and reconcile every in-flight or
+   ambiguous `AttemptID` within its validity window (waiting for TTL expiry
+   alone discards the receipt and cannot recover an unconfirmed response).
+3. Switch to the v0.4.3 binary only after all pending `AttemptID` replays have
+   been settled.
+
 For a cutover from **v0.3.0, v0.3.1, v0.3.2 or withdrawn v0.3.3 to v0.4.0**,
 the schema changes
 from **5 → 7** while port **6754** stays unchanged. Durable queue lifecycle and
@@ -4452,15 +4566,20 @@ in this release, so do not improvise a direct SQL table copy between schemas.
 rules behind these procedures.
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/turso.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/turso.md ===== -->
 
 # Turso / libSQL: concurrency & embedded replicas (MQLITE-4)
 
-This guide covers released v0.4.3 behavior and follows `main` for later
-documentation corrections. Use the [v0.4.3 Turso guide](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md)
-for the exact release snapshot. For an installed
-v0.4.2 release, use the [Turso guide at that tag](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md);
-see [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md) for version-specific behavior changes.
+This guide documents the v0.4.4 release target on `main` (including four-tier
+write admission, `503 unavailable` / `ErrUnavailable` classification, 1-RTT
+fast paths, write-group coalescing, bounded remote Peek-Lock batching, and
+per-member expired-lease isolation in the managed Go `Receiver`). Use the
+[v0.4.4 Turso guide](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/turso.md)
+for the v0.4.4 snapshot once tagged, the
+[v0.4.3 Turso guide](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/turso.md)
+for an installed v0.4.3 broker, or the
+[v0.4.2 Turso guide](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/turso.md)
+for v0.4.2; see [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md) for version-specific changes.
 
 MQLite runs the same engine on a local SQLite file or a remote
 [Turso](https://turso.tech)/libSQL database — set `MQLITE_DB=libsql://<db>.turso.io`
@@ -4519,7 +4638,104 @@ database. What differs between storage modes is the connection pool:
 
 A small remote pool is safe within that one MQLite process because the Turso
 primary serializes writes across its connections; this does not make two brokers
-or embedded `Engine` instances safe. On `libsql://`, a lease is one ordinary
+or embedded `Engine` instances safe. In v0.4.4+ (not present in v0.4.3),
+mutations inside one remote `Engine` are admitted through a four-tier bounded
+single-writer FIFO (`renew > urgent > normal > background`, default waiter cap
+`1024`) so concurrent callers do not collide with each other on `SQLITE_BUSY`
+across HTTP round trips while ordinary read snapshots (`Peek`, `Stats`,
+`Observe`, `ListSubscriptionsWithOptions`, and read-only empty-queue/maintenance
+probes) stay off the write queue on the remaining pool connections. Over
+`libsql://` (HTTP Hrana) in v0.4.4+:
+
+- **Idle maintenance and empty `Receive` polls** (including managed `Receiver`
+  polls with `AttemptID`) run an indexed read-only storage probe first and
+  acquire no write permit when nothing is due or claimable.
+- **Single-operation 1-RTT write fast paths** execute fenced single-statement
+  `INSERT ... SELECT ... RETURNING` for direct-queue and topic `SendOne` /
+  `Schedule` (covering single- and multi-subscription fan-out up to `32` active
+  subscriptions with non-time-dependent filters, per-subscription TTL ceilings,
+  and ordering modes), 1-RTT read-only roster fences for 0-match filtered topic
+  publishes (zero write permits), per-address singleflight read-pool route
+  warm-up for cold bursts, 1-RTT transactional Hrana batches for single-target
+  `dedup_window_ms > 0` sends and `Complete`, and 1-RTT fenced
+  `UPDATE ... RETURNING` for single-message `PeekLock` claims; any cached
+  metadata or roster drift returns zero rows and falls back cleanly to `inTx`.
+- **Bounded remote Peek-Lock batch `Receive`** (with or without
+  `receive_attempt_id`, both send-first and parked notification wakeups):
+  keep the client RPC, storage read probe, storage write batch, and wake branch
+  distinct:
+  - One client `Receive` request for `max_messages == 1` (or `strict_fifo`)
+    waking from a local notification attempts the 1-RTT storage write directly
+    without an extra read probe; if another consumer won the message, it probes
+    the read pool and re-parks without opening a write transaction.
+  - One client `Receive` request for `max_messages >= 2` (whether send-first or
+    waking from a notification) runs one read-only storage probe to count
+    claimable active messages and check any live `receive_attempt_id`, followed
+    by one transactional Hrana write batch claiming up to `min(max_messages,
+    active_count, 16)` messages (within the worst-case response-size budget) in
+    a single storage write round trip — at most two storage round trips total
+    after wakeup.
+  - Requests with `max_messages > 16` (`max_messages` allows up to 256) return
+    at most 16 messages per remote Peek-Lock round trip instead of falling back
+    to an `O(max * RTT)` interactive transaction that stalls the remote writer
+    and can expire early leases before returning; callers loop for remaining
+    messages. Existing Peek-Lock `receive_attempt_id` retries also use a single
+    remote write round trip after the read probe (concurrent retries sharing the
+    same `(queue, receive_attempt_id)` coalesce behind one leader write and
+    verify/replay the live batch in parallel on the read pool): while every saved
+    lease is still validly owned at return time, that round trip replays the
+    exact original tokens and deadlines (or the live renewed deadline if a `Renew`
+    already extended past the original deadline) without claiming new work; once
+    any saved lease expires (including across the storage round trip itself),
+    settles, or loses ownership, it atomically clears the stale attempt row
+    (leaving any other still-live leases untouched) and claims a fresh bounded
+    batch (up to 16) under the same `receive_attempt_id`. Remote `ReceiveDeferred`
+    (`Pick`) likewise locks up to 16 unique positive sequence numbers in one
+    transactional Hrana pipeline round trip instead of per-message sequential
+    transactions. Before returning any Peek-Lock response (engine or HTTP `200`),
+    the broker verifies every returned `locked_until_ms` is strictly greater than
+    the current broker clock / `X-Mqlite-Server-Time-Ms`: if only a subset of a
+    committed batch expired, it preserves and returns the still-live members and
+    runs a best-effort atomic CAS revert (`WHERE state='locked' AND lock_token=?`)
+    on freshly minted unreturned expired tokens; if all freshly committed leases
+    expired before return, it runs that same CAS revert and returns
+    `ErrOutcomeUnknown` (`503 outcome_unknown`) on remote stores or `500 internal`
+    on local stores — never `ErrUnavailable` (`503 unavailable`), which remains
+    strictly reserved for provably uncommitted writes. Only a lowered response-size budget
+    too small for two worst-case messages, a `ReceiveAndDelete` call, or a
+    legacy/fallback replay uses the interactive transactional path (and any
+    fallback that clears a stale Peek-Lock attempt re-enters the bounded 1-RTT
+    claim path rather than running an `O(max * RTT)` interactive loop).
+- **Pending write-group coalescing** merges compatible queued `RenewBatch` calls
+  and queued fenced `SendOne` / `Schedule` calls — including direct queues,
+  single/multi-subscription topic fan-out, and dedup-enabled sends — as
+  independent `execute` or transactional `batch` operations plus inline `close`
+  in one `/v2/pipeline` POST, with zero delay when the writer is idle and
+  per-caller error, dedup-conflict, and cancellation isolation. Within the
+  bounded pipeline window, remote send latency and write round trips stay
+  sub-linear with concurrency rather than scaling as `O(N * RTT)`.
+- **Backpressure and confirmed pre-COMMIT contention** (v0.4.4+)
+  surface as `ErrUnavailable` (HTTP `503 unavailable` with `Retry-After: 1`),
+  distinct from `ErrOutcomeUnknown` (HTTP `503 outcome_unknown` when a write may
+  have committed).
+- **Auto-renew pressure and final-attempt expiry under sustained high RTT:**
+  when measured RTT approaches or exceeds half of the remaining lock duration,
+  managed `Receiver` auto-renew schedules the next renewal immediately
+  (`delay == 0`) to preserve lease ownership. That self-throttles each
+  individual message to at most `1/RTT` and returns to ~1/3-lease pacing as soon
+  as RTT recovers, but throttling is **per-message**: `N` concurrent in-flight
+  messages on a short lease can still generate up to `N/RTT` renewal requests
+  against the single remote writer (partially mitigated by `RenewBatch`
+  coalescing, with no global client-side renewal rate cap). If a delivery's
+  lease expires in transit or before handler dispatch / initial confirmation
+  completes, the managed `Receiver` drops that expired member rather than
+  running the handler with an expired lock; on a queue with `MaxDeliveryCount=1`
+  (or on a message's final delivery attempt), that expired attempt can therefore
+  move to the DLQ without executing the handler. On remote Turso/libSQL
+  deployments, keep `LockDuration` comfortably above peak expected RTT (for
+  example `10–30 s` rather than the `1 s` minimum).
+
+On `libsql://`, a lease is one ordinary
 operation or one complete transaction. Returning the lease discards its logical
 Hrana connection before it can enter an idle slot or be handed directly to a
 waiting caller; this does **not** tear down the shared HTTP transport or its
@@ -4693,8 +4909,10 @@ read-your-writes semantics, the Go 1.21 floor and every supported release target
 ## Validation status
 
 ```
-hermetic (always, in CI)   engine/storage_test.go    conn-error retry classifier
-live  (creds-gated, nightly) engine/turso_test.go     full lifecycle vs real Turso
+hermetic (always, in CI)     engine/storage_test.go    conn-error retry classifier,
+                                                       sub-linear concurrency scaling,
+                                                       local-vs-HTTP-Hrana semantic parity
+live  (creds-gated, nightly) engine/turso_test.go      full lifecycle & multi-sub fan-out vs real Turso
 ```
 
 Run the live suite only against a dedicated, disposable test database. `TestMain`
@@ -4751,17 +4969,16 @@ add no requests, do not change the pinned driver or cleanup budgets, and do not
 extend backend support beyond the verified scope.
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/retention.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/retention.md ===== -->
 
 # Retention, deletion, and storage reclamation
 
-This page documents released v0.4.3 behavior and follows `main` for later
-documentation corrections. v0.3.3 is withdrawn and
+This page documents the v0.4.4 release target on `main`. v0.3.3 is withdrawn and
 unsupported; its public artifacts remain available for forensic or compatibility
-inspection and must not be deployed. v0.4.3 retains v0.4.0's retraction of
+inspection and must not be deployed. v0.4.4 retains v0.4.0's retraction of
 v0.3.3. v0.3.2 has DLQ retention
-and automatic local reclamation, but the work budgets below describe v0.4.3
-unless a version difference is stated.
+and automatic local reclamation, but the work budgets below describe v0.4.4
+(and v0.4.3) unless a version difference is stated.
 v0.3.2 does not have the
 queue and subscription lifecycle APIs introduced in v0.4.0.
 
@@ -4916,7 +5133,7 @@ archive remains at-least-once, so the archive consumer must be idempotent; Redri
 does not make the external archival handoff one transaction.
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/benchmark.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/benchmark.md ===== -->
 
 # mqlite benchmarks, sizing & tuning
 
@@ -5165,18 +5382,17 @@ sends one unique 256-byte body, receives and verifies that exact body, then
 completes it before starting the next cycle. This keeps the live message working
 set bounded while exercising normal background maintenance.
 
-The four logical lanes share a fixed admission limit of one harness database
-call in flight (`foreground_max_in_flight=1` in `metadata.json`). Their initial
-starts use nominal 0, 250, 500 and 750 ms offsets, recorded as a 250 ms lane-start
-stagger in the metadata. Against the four-connection remote pool, this avoids a
-synchronized startup burst and keeps foreground call demand below the pool limit,
-providing headroom for normal background maintenance. The profile is deliberately
-a sustainable stability and trend load. It is not a capacity test, and its
-throughput must not be read as the backend's maximum.
+The four lanes and the monitoring queries (`Stats` and settlement-receipt
+counts) share a limit of four concurrent database calls. The harness records
+this limit as `foreground_max_in_flight=4` in `metadata.json`. It staggers
+lane starts by 250 ms (nominal offsets of 0, 250, 500 and 750 ms) to spread
+out the initial calls.
 
-The admission limit applies only to calls made by the harness. Engine background
-workers bypass it, and it does not reserve the Turso primary's serialized write
-lock.
+The limit matches the remote pool's four connections. Engine background
+workers bypass the harness limit but share the pool. The harness reserves
+neither a connection for maintenance nor the Turso primary's write lock.
+Use throughput to track stability and trends under this workload. It does
+not measure the backend's maximum capacity.
 
 Choose 2, 10 or 30 minutes when dispatching the workflow. Start with 2 minutes to
 verify credentials, cleanup and evidence collection; use 30 minutes for the
@@ -5191,6 +5407,11 @@ per-lane and overall cycles/s; Send, Receive, Complete and end-to-end p50/p95/p9
 and maximum latency; empty/error counts; queue backlog; settlement-receipt
 counts; storage outcomes and retries; pool waits; background-maintenance pass
 state; Go heap, RSS, goroutines, GC and process CPU where the runner exposes them.
+
+Each window lists only storage operations with calls or retries during that
+window. For example, a minute with no transaction calls or retries omits
+`transaction` from `storage.operations`.
+
 The maintenance snapshot is copied from process memory and does not issue an
 additional remote database query. `metadata.json`, `windows.jsonl`,
 `summary.json`, `summary.md` and the test log are retained for 14 days. Errors,
@@ -5409,13 +5630,15 @@ the table as historical evidence and rerun the commands above before using the
 numbers for a current deployment decision.
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/conformance.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/conformance.md ===== -->
 
 # Conformance — correct mqlite behavior (TCK)
 
-This specification covers released v0.4.3 behavior and follows `main` for later
-documentation corrections. Use the [v0.4.3 conformance specification](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/conformance.md)
-for the exact release snapshot. For an installed
+This specification covers the v0.4.4 release target on `main`. Use the
+[v0.4.4 conformance specification](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/conformance.md)
+for the v0.4.4 snapshot once tagged, or the
+[v0.4.3 conformance specification](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/conformance.md)
+for an installed v0.4.3 release. For an installed
 v0.4.2 release, use the [conformance specification at that tag](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/conformance.md);
 see [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md) for version-specific behavior changes.
 
@@ -6071,7 +6294,7 @@ in the OS/Go matrix; tagged crash tests run with `-race` in their own Linux job.
 run separately without `-race`; the large no-loss sweep also runs weekly without `-race`.*
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/dependencies.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/dependencies.md ===== -->
 
 # Dependency policy & the go 1.21 floor
 
@@ -6084,7 +6307,7 @@ and how the freeze is enforced so it can't be lifted by accident.
 
 Applications that only call a broker can instead use the official
 [MQLite Remote Client for Go](https://github.com/mqlitehq/mqlite-go). Its module
-path remains `github.com/mqlitehq/mqlite-go`; released version `v0.1.2` has a Go 1.13
+path remains `github.com/mqlitehq/mqlite-go`; version `v0.1.3` (like `v0.1.2`) has a Go 1.13
 source floor and uses only the standard library, so it does not link the embedded
 engine, SQLite, libSQL/Turso, or CGO.
 The low floor is a compatibility promise, not a recommendation to run an
@@ -6173,19 +6396,32 @@ read-only and never run another writer/checkpointer against the live file. The
 Review native engine advisories before changing this connection model.
 
 Container OS packages have a separate security boundary from Go dependencies.
-The runtime image upgrades installed APKs within the supported Alpine branch
-before adding certificates and time-zone data. A supported base tag can still
-contain older packages: Alpine 3.24.1 included OpenSSL 3.5.7, while its repository
-provides the 3.5.8 patch for [CVE-2026-14456](https://openssl-library.org/news/secadv/20260813.txt).
-The existing Docker CI job scans its actual image's OS packages independently
-of `govulncheck`, using a checksum-verified Trivy release and a fresh vulnerability
-database. HIGH/CRITICAL findings fail the job without advisory exclusions; its
-JSON report is retained as an artifact. Update the scanner version and checksum
-together after reviewing the official release. CI and release image builds bypass
-the runtime stage's cache so the APK upgrade runs even when the base tag is unchanged.
-The exact final release candidate image must also pass an OS scan before promotion.
-MQLite's static Go binary does not link these system OpenSSL libraries; that does not justify
-shipping avoidable vulnerable runtime packages.
+Because `mqlite` compiles as a fully static pure-Go binary (`CGO_ENABLED=0`),
+the runtime image uses `FROM scratch` and ships zero OS userland, shell, libc,
+or package manager. Only the static binary, TLS CA certificates
+(`/etc/ssl/certs/ca-certificates.crt`), IANA timezone data
+(`/usr/share/zoneinfo`), licenses/notices, and writable `/data` and `/tmp`
+directories are copied from the builder stage. The Docker CI and release image
+gates enforce three independent checks on every multi-platform candidate
+(`linux/amd64` and `linux/arm64`):
+
+1. `govulncheck -mode=binary` scans the compiled static binary during the build
+   stage with symbols retained (`-ldflags "-w"`).
+2. `.github/scripts/image_candidate.py` audits every OCI layer against a strict
+   minimal `scratch` allowlist (rejecting any unexpected file, directory,
+   device/FIFO, whiteout, or link escaping `/usr/share/zoneinfo`).
+3. A checksum-verified Trivy release (`--scanners vuln --pkg-types os
+   --severity HIGH,CRITICAL`) scans each exported platform archive against a
+   fresh vulnerability database, verifying the exact `ImageID`, `DiffIDs`, and
+   platform metadata, rejecting any detected OS userland or OS package
+   inventory, and failing on any HIGH/CRITICAL finding without advisory
+   exclusions. (This OS-package Trivy gate plus the Go `govulncheck -mode=binary`
+   gate and OCI layer allowlist are distinct bounded checks — not a blanket
+   claim of zero findings across every external component or severity.) Update
+   the scanner version and checksum together after reviewing the official
+   release. CI and release image builds bypass the runtime stage's cache and
+   pull fresh builder inputs so CA certificates and Go toolchain security
+   patches stay current.
 
 ## How the freeze is enforced
 
@@ -6223,7 +6459,7 @@ requirement is dropped, or a security CVE forces it): bump `go.mod`, update
 let the held bumps (`modernc.org/sqlite`, `golang.org/x/sys`) flow in together.
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/mcp.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/mcp.md ===== -->
 
 # MCP server (`mqlite-mcp`)
 
@@ -6433,13 +6669,15 @@ Environment tokens are not listed or revocable through these tools. Key tools ar
 unavailable when broker authentication is explicitly disabled.
 
 
-<!-- ===== mqlite main · source v0.4.3; latest supported release v0.4.3 · docs/examples.md ===== -->
+<!-- ===== mqlite main · source v0.4.4; latest supported release v0.4.4 · docs/examples.md ===== -->
 
 # Examples
 
-These examples cover released v0.4.3 behavior and follow `main` for later
-documentation corrections. Use the [v0.4.3 examples](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/examples.md)
-for the exact release snapshot. For an installed
+These examples cover the v0.4.4 release target on `main`. Use the
+[v0.4.4 examples](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/examples.md)
+for the v0.4.4 snapshot once tagged, or the
+[v0.4.3 examples](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/examples.md)
+for an installed v0.4.3 release. For an installed
 v0.4.2 release, use the [examples at that tag](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/examples.md);
 see [CHANGELOG.md](https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md) for version-specific behavior changes.
 
@@ -6581,7 +6819,7 @@ concurrency.
 
 The core calls in this example also work with MQLite Remote Client for Go, the
 standard-library-only, remote-only companion module. Install
-`github.com/mqlitehq/mqlite-go@v0.1.2` and change the import to
+`github.com/mqlitehq/mqlite-go@v0.1.3` and change the import to
 `mqlite "github.com/mqlitehq/mqlite-go"`. Its source floor is Go 1.13. Use the
 main module shown below when the same application also needs embedded mode,
 `Observe`, or managed access-key administration.
@@ -6644,9 +6882,15 @@ renewal is rejected or cannot be confirmed before that deadline, it cancels the
 individual handler context and skips Complete/Abandon for that stale delivery. The
 handler must honor `ctx.Done()` and remain idempotent:
 another consumer may receive the message after the lease is lost. Exact Complete and
-Abandon requests share a five-second total settlement budget, including the first
-request and replays after a lost acknowledgement; the broker's settlement receipt
-makes that replay safe.
+Abandon requests share a 30-second total confirmation budget starting when the
+handler returns, including renewal handoff, the first request, replays after a lost
+acknowledgement and backoff. Each request gets at most fifteen seconds, clamped by
+the remaining total budget; the broker's exact settlement receipt makes replay safe
+without calling the handler again. Exhausted transient confirmation reaches
+`WithErrorHandler` as `ErrOutcomeUnknown`, retaining the final cause for
+`errors.Is`/`errors.As`. With auto-renew enabled, the heartbeat also continues
+within that bounded confirmation window, and canceling `Run` still waits for
+returning handlers' terminal confirmation to finish.
 If a broker or intermediary returns HTTP 499, it is retried while the Receiver's
 own context remains live, using the same Receive attempt ID. If a proxy removes
 both broker-time headers, `WithErrorHandler` receives one degraded-clock

@@ -2,7 +2,7 @@
 
 Broker 使用 **Connect 风格的 HTTP JSON 协议**。每个操作都是向 `/mqlite.v1.<Service>/<Method>` 发送一次携带 JSON 正文的 `POST` 请求，因此可直接使用 curl 调用。本文依据 [`wire/wire.go`](../wire/wire.go) 中的线协议契约（broker 与 Go SDK 共用的唯一事实来源，避免两者偏离）以及服务端错误映射生成。
 
-本参考介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md)；使用已安装的 v0.4.2 broker 时，请查阅[对应版本参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md)。本文介绍的 broker 时间响应头、调整后的 Go 托管 Receiver 重试与续锁行为、1 秒至 1 小时的队列锁时长范围、保留租约的启动行为以及协调关停响应均包含在 v0.4.3 中；参见 [CHANGELOG.md](../CHANGELOG.md)。v0.3.3 已撤回且不再受支持；使用管理接口较少的 v0.3.2 时，请查阅其 tag 中的文档。
+本参考记录 `main` 上面向 v0.4.4 发布目标的行为（参见 [CHANGELOG.md](../CHANGELOG.md)，包括远程写入准入与预提交 `503 unavailable` 分类、`X-Mqlite-Server-Elapsed-Ms`、有界远程 Peek-Lock 批量领取，以及更新后的托管 `Receiver` 租约处理）。打标签后的 v0.4.4 准确快照见 [v0.4.4 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/api-reference.md)，已安装的 v0.4.3 broker 请见 [v0.4.3 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/api-reference.md)，或查阅对应已安装 broker 的 [v0.4.2 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/api-reference.md)。本文介绍的 broker 时间响应头、调整后的 Go 托管 Receiver 重试与续锁行为、1 秒至 1 小时的队列锁时长范围、保留租约的启动行为以及协调关停响应均包含在 v0.4.3 及后续版本中。v0.3.3 已撤回且不再受支持；使用管理接口较少的 v0.3.2 时，请查阅其 tag 中的文档。
 
 每个 RPC 正文必须恰好是一个非 null 的 JSON 对象，包括没有其他请求字段的操作（`{}`）。未知字段和对象之后的额外数据会被拒绝。重复字段沿用 Go `encoding/json` 的行为：后出现的标量值覆盖先前的值，而重复的对象和 map 值可能合并。
 
@@ -12,7 +12,7 @@ Broker 使用 **Connect 风格的 HTTP JSON 协议**。每个操作都是向 `/m
 - **Go SDK 传输**：RPC 客户端从不跟随 HTTP 重定向。默认客户端为每个 broker 保留最多 64 条空闲连接，以支持并发 Receiver，并在 `Client.Close` 时释放自己拥有的空闲连接。通过 `WithHTTPClient` 传入的客户端仍归调用方所有；MQLite 保留其传输和超时设置，但仍禁止 RPC 重定向。自定义传输的 `MaxIdleConnsPerHost` 至少应覆盖 Receiver 并发数加有效预取数（即托管管线中最多同时进行的网络工作量）。如果应用用不透明的包装器替换了进程级 `http.DefaultTransport`，MQLite 会保留该包装器以兼容监控插桩和 mock，且不会关闭它；底层连接池的大小仍由应用负责，因为通用的 `http.RoundTripper` 无法被克隆或调优。
 - **`body`** 在 JSON 中使用 **base64**（Go 将 `[]byte` 编码为 base64）。
 - **时间戳**为 **Unix 纪元毫秒数**（UTC）整数。消息时长使用 `*_ms`；可观测性中明确命名为 `*_seconds` 的时长保留小数秒。
-- **Broker 时间响应头**：每个 broker 响应都包含 `X-Mqlite-Server-Time-Ms`，其值为 UTC 纪元毫秒数，取自租约、TTL、调度和结算（settlement）决策所用的同一时钟。Go 托管客户端只信任成功的 broker 响应中的该字段，并扣除保守的传输预算，将绝对租约截止时间映射到本地单调时钟。旧客户端忽略这个新增响应头。对旧 broker，客户端可使用精度为一秒的 HTTP `Date`；若保守剩余时间下界主要受该精度影响，则使用有界的时钟降级节奏。如果两个响应头都不存在，公开的绝对截止时间仍会保留，但托管 Receiver 会报告一次诊断，在派发前确认租约，并使用有界的不可信时钟节奏，而不会把另一台机器的时间戳直接当成本地调度依据。新建或重新配置的队列接受 `0`（默认 30 秒）或 1 秒至 1 小时的锁时长。包含范围外旧值的数据库仍可读取，但在没有时间头、又无法证明极短租约尚有足够剩余时间时，此回退模式可能采取安全拒绝策略。原始 HTTP 调用方应保留至少一个时间响应头、进行 broker 时间映射，或同步时钟。启用 CORS 的 broker 会向浏览器客户端公开此响应头。
+- **Broker 时间响应头**：每个 broker 响应都包含 `X-Mqlite-Server-Time-Ms`，其值为 UTC 纪元毫秒数，取自租约、TTL、调度和结算（settlement）决策所用的同一时钟。Go 托管客户端只信任成功的 broker 响应中的该字段，并扣除保守的传输预算，将绝对租约截止时间映射到本地单调时钟。`X-Mqlite-Server-Elapsed-Ms` 是在采样该时钟前的单调处理耗时整毫秒下界。有效值会从时钟不确定性中扣除存储与长轮询耗时；续锁调度和请求预算仍使用完整的实测 RPC 时长。缺失、重复、格式错误或过大的耗时值则保持原有的完整 RTT 上界。旧客户端忽略这个新增响应头。对旧 broker，客户端可使用精度为一秒的 HTTP `Date`；若保守剩余时间下界主要受该精度影响，则使用有界的时钟降级节奏。如果两个响应头都不存在，公开的绝对截止时间仍会保留，但托管 Receiver 会报告一次诊断，在派发前确认租约，并使用有界的不可信时钟节奏，而不会把另一台机器的时间戳直接当成本地调度依据。新建或重新配置的队列接受 `0`（默认 30 秒）或 1 秒至 1 小时的锁时长。包含范围外旧值的数据库仍可读取，但在没有时间头、又无法证明极短租约尚有足够剩余时间时，此回退模式可能采取安全拒绝策略。原始 HTTP 调用方应保留至少一个时间响应头、进行 broker 时间映射，或同步时钟。启用 CORS 的 broker 会向浏览器客户端公开这两个响应头。
 - **序号**（`seq_number`）由 broker 分配，是严格递增且**永不复用**的整数（可不连续）；它是**结算消息时使用的标识**，仅在消息存续期间有效。调用方不能设置序号。
 - **交付模式**：默认 Peek-Lock 提供至少一次交付（at-least-once），可能重复，因此消费者必须具备幂等性。Receive-and-delete 是显式选择的至多一次 broker 删除路径，会先删除消息再返回；显式使用同一接收尝试 ID 重试，可重放保存的响应。配置为丢弃的消息 TTL、DLQ 保留策略、强制资源删除和固定订阅到期均是明确的移除路径；参见 [retention.md](retention.md)。
 - **每种结果只有一个结算动词**：`Complete` / `Abandon` / `Reject` / `Defer`，没有别名。产生新效果时，必须提供 `Receive` 返回的 `lock_token` 且租约尚未过期；下文介绍完全相同请求的回执重放。
@@ -31,7 +31,7 @@ Broker 使用 **Connect 风格的 HTTP JSON 协议**。每个操作都是向 `/m
 | 保留的订阅 | active 与 deleting 合计 10,000 | `MQLITE_MAX_SUBSCRIPTIONS`（serve）/ `Options.MaxSubscriptions` 或 `WithMaxSubscriptions`（嵌入式） |
 | 过滤器 `expr` 源码 | 限制长度与 AST 节点数 | 内部限制（参见 [concepts.md](concepts.md#subscription-filters-expr)） |
 
-v0.4.3 还对新的 Peek、Receive 与 ReceiveDeferred 批次应用 32 MiB 序列化计量阈值。
+v0.4.3 及后续版本对新的 Peek、Receive 与 ReceiveDeferred 批次应用 32 MiB 序列化计量阈值。
 计量包含消息正文、base64 膨胀、JSON 转义及元数据。引擎返回使批次达到阈值的那条消息，
 然后停止领取下一条，因此上限是阈值加一条消息；已有的单条大消息仍能取得进展。
 Peek 使用 `from_seq` 翻页；ReceiveDeferred 调用方再次请求尚未返回的序号。
@@ -193,7 +193,7 @@ curl -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
 
 Go 托管 Receiver 会在同一轮 Receive 的全部瞬时重试中保留该尝试 ID。首次瞬时失败不增加客户端生成的延迟，但 HTTP 429/503 可以通过有效的 `Retry-After` 提示控制节奏。持续失败使用带等比例抖动的指数退避，基础值为 500ms，生成延迟上限为三秒。有效提示可将某次等待提高到最多 60 秒；只要提示提高了生成延迟，就会在等待前调用错误处理函数，包括首次失败。`Retry-After: 0` 不能消除后续退避。Receiver 接受相对秒数与 HTTP-date 两种格式。绝对日期使用同一响应中可解析的 `Date` 作为基准，否则使用本地收到响应的时刻；格式错误、负值和溢出值会被忽略。取消会中断等待。成功响应（包括空批次）会开始新一轮，并生成新的尝试 ID。HTTP 500–599 按 5xx 规则视为瞬时错误；状态码 600 是终止性错误。续锁和结算使用独立的重试策略。
 
-- **请求** `ReceiveRequest`：`queue`、`max_messages`（int，默认 1，最大 256）、`wait_time_ms`（int，长轮询，最大 20000）、`receive_mode`（int：`0` 为 peek-lock，`1` 为 receive-and-delete；其他值返回 `400 invalid_argument`）、`receive_attempt_id`（string，可选幂等键；Peek-Lock 重试仅在所有已保存租约仍有效时重放相同批次；Receive-and-Delete 重放不含 token 的保存响应）。
+- **请求** `ReceiveRequest`：`queue`、`max_messages`（int，默认 1，最大 256）、`wait_time_ms`（int，长轮询，最大 20000）、`receive_mode`（int：`0` 为 peek-lock，`1` 为 receive-and-delete；其他值返回 `400 invalid_argument`）、`receive_attempt_id`（string，可选幂等键；Peek-Lock 重试仅在所有已保存租约仍有效时重放相同批次；Receive-and-Delete 重放不含 token 的保存响应）。在远程 Turso/libSQL broker（v0.4.4+）上，Peek-Lock `Receive` 使用每次存储写往返最多 16 条消息的有界快速路径（对批量、先发后收或 `receive_attempt_id` 重试调用先做一次只读探针；对单条消息或 `strict_fifo` 通知唤醒直接发起 1-RTT 写入）。无论是新领取，还是此前保存的尝试已部分或全部失效后的重试，每次往返最多返回 16 条消息，不再退回到多往返交互式领取循环；仍有效的 `receive_attempt_id` 重试会原样重放保存的 token 而不领取新消息，且 broker 在返回任何 Peek-Lock HTTP `200` 响应前都会重新检查租约是否过期（若尝试在传输途中跨过截止时间则重新回收，部分过期批次中保留仍有效的成员，对刚提交但未返回的过期 token 尝试原子 CAS 回退，若已无有效租约则在远程存储返回 `503 outcome_unknown`、在本地存储返回 `500 internal`——写入已提交后绝不返回 `503 unavailable`；远程 `ReceiveDeferred` 每次 1-RTT Hrana 事务同样最多批量处理 16 个不重复序号；参见 [turso.md](turso.md)）。
 - **响应** `ReceiveResponse`：`messages`（[Message]），每条都携带用于结算的 `lock_token`（peek-lock 模式）。
 
 ```bash
@@ -252,7 +252,7 @@ Go SDK 要求结果数与请求消息数完全一致、顺序相同，完成结�
 - **请求** `RenewBatchRequest`：`queue`、`messages`（[{`seq_number`, `lock_token`}]）。**每次最多 512 条消息**，超出返回 `400 invalid_argument`。
 - **响应** `RenewBatchResponse`：`results`（[{`seq_number`, `ok`, `locked_until_ms`}]）。该条目锁陈旧或过期时为 `ok=false`（不使整个批次失败）；每条都像 `Renew` 一样按自己的 `lock_token` 校验所有权。
 
-`locked_until_ms` 是实际提交的 broker 绝对截止时间，必须在它之前再次续锁。`ok=true` 表示租约在 **broker 语句结束时**有效，不是响应到达调用方时有效。结果还需要映射、编码并传回，因此极短的租约可能在传输中到期。当前 broker 返回与租约使用同一时钟的 `X-Mqlite-Server-Time-Ms`；托管 Receiver 结合该观测、本地单调时钟和保守的传输预算，而不是直接比较两台主机的墙上时钟。截止时间不可用时，它在派发前执行有界同步 Renew，将续锁节奏与请求看门狗分开，为下一次请求预留两个已观测往返时间，并且绝不会仅因本地墙上时钟落在很宽的不确定区间内就延长租约。精确确认的租约若短于 50ms 最小节奏，会安全拒绝，而不会进入续锁热循环。旧 broker 在可用时使用 HTTP `Date`；两个时间头都缺失时，保留公开的绝对截止时间，但不把它用作托管的本地调度依据。Receiver 会报告一次诊断，在派发前确认所有权，并保持保守的 250ms 节奏。该回退模式没有相对租约时长信息，因此应保留至少一个时间响应头。新建及重新配置的队列明确将锁时长限制为 1 秒至 1 小时；零表示默认 30 秒。范围外的旧配置仍可读取，但极短租约在无法证明可安全续锁时可能被安全拒绝。原始 `RenewBatch` 调用方也应进行 broker 时钟映射（或同步时钟），不能仅凭时钟偏移就认定 `ErrLockLost`。（如果写入本身超过了租约期限，会得到 `ok=false`，而不是一个实际上从未持有的锁。）与单条 Renew 一样，批量操作不改变 token、状态和 `delivery_count`，并提交“已有截止时间”与 broker 新计算的 `now + lock_duration` 候选值中的较晚者（受固定订阅寿命限制）。
+`locked_until_ms` 是实际提交的 broker 绝对截止时间，必须在它之前再次续锁。`ok=true` 表示租约在 **broker 语句结束时**有效，不是响应到达调用方时有效。结果还需要映射、编码并传回，因此极短的租约可能在传输中到期。当前 broker 返回与租约使用同一时钟的 `X-Mqlite-Server-Time-Ms`；托管 Receiver 结合该观测、本地单调时钟和保守的传输预算，而不是直接比较两台主机的墙上时钟。经过校验的 `X-Mqlite-Server-Elapsed-Ms` 会从时钟不确定性中扣除处理耗时；完整的 RPC 时长仍可用于续锁节奏计算。截止时间不可用时，它在派发前执行有界同步 Renew，将续锁节奏与请求看门狗分开，为下一次请求预留两个已观测往返时间，并且绝不会仅因本地墙上时钟落在很宽的不确定区间内就延长租约。精确确认的租约若短于 50ms 最小节奏，会安全拒绝，而不会进入续锁热循环。旧 broker 在可用时使用 HTTP `Date`；两个时间头都缺失时，保留公开的绝对截止时间，但不把它用作托管的本地调度依据。Receiver 会报告一次诊断，在派发前确认所有权，并保持保守的 250ms 节奏。该回退模式没有相对租约时长信息，因此应保留至少一个时间响应头。新建及重新配置的队列明确将锁时长限制为 1 秒至 1 小时；零表示默认 30 秒。范围外的旧配置仍可读取，但极短租约在无法证明可安全续锁时可能被安全拒绝。原始 `RenewBatch` 调用方也应进行 broker 时钟映射（或同步时钟），不能仅凭时钟偏移就认定 `ErrLockLost`。（如果写入本身超过了租约期限，会得到 `ok=false`，而不是一个实际上从未持有的锁。）与单条 Renew 一样，批量操作不改变 token、状态和 `delivery_count`，并提交“已有截止时间”与 broker 新计算的 `now + lock_duration` 候选值中的较晚者（受固定订阅寿命限制）。
 
 Go SDK 要求每个请求条目恰好对应一个按原顺序排列的结果。成功续锁必须包含正的 `locked_until_ms`；续锁失败不能声称有截止时间。格式错误的续锁结果会被拒绝，不会视为已续锁。
 
@@ -285,6 +285,7 @@ Go SDK 要求每个请求条目恰好对应一个按原顺序排列的结果。�
 
 - **请求** `PeekRequest`：`queue`、`from_seq`（int，可选）、`state`（string，可选：`active`/`locked`/`deferred`/`scheduled`/`dead_lettered`）、`max`（int，默认 32，最大 1000）。
 - **响应** `PeekResponse`：`messages`（[Message]，包含 `state` 和 `dead_letter_reason`/`description`）。
+- **并发说明**：`Peek` 是诊断浏览操作。在远程 libSQL/Turso 后端上，大型多消息响应可能会跨越多次只读查询分页读取（通过 `from_seq` 推进，并在提供方拒绝超大响应时自适应减半）；分页期间的并发消费与入队不会隔离在单个原子时间点快照内。
 
 ### Stats（统计）
 
@@ -351,7 +352,7 @@ Go SDK 的 `client.DeleteQueue(ctx, name) error` 以及等价嵌入式方法保�
 |---|---|---|---|
 | `kind` | string | `queue` | `queue` 表示普通队列。高级 engine/wire 接口中的 `subscription` 可重配置已有的合法 支撑队列，但不能创建没有主题映射的 支撑队列；创建请使用 `Subscribe`。 |
 | `lock_duration_ms` | int（ms） | `30000`（30s） | **Peek-Lock 窗口**。到达 `locked_until_ms` 时，新的结算与续锁立即失败；reaper 随后在未达投递上限时将行返回 `active`，达到上限则转入死信。`Renew` 用此时长延长同一次有效尝试；提交后的截止时间从不早于现有值。**不支持按每次 `Receive` 覆盖**，它由队列固定。`0` 选择默认 30s；显式值必须在 `1000` 至 `3600000`（1s–1h）之间，含端点。含旧范围外值的数据库仍可打开，但显式重配置必须满足范围。升级和重配置不会改写或缩短已经签发给消费者的 `locked_until_ms`。 |
-| `max_delivery_count` | int | `10` | 普通交付尝试预算。第 N 次普通 Peek-Lock `Receive` 仍是可用的最后一次尝试；只有该持锁尝试被 abandon、租约到期，或启动恢复时满足 `delivery_count >= N`，才以 `reason=MaxDeliveryCountExceeded` 转入死信。`ReceiveDeferred` 增加计数，但当前不使用 N 作为准入检查。`0` 使用默认值 10。 |
+| `max_delivery_count` | int | `10` | 普通交付尝试预算。第 N 次普通 Peek-Lock `Receive` 仍是可用的最后一次尝试；只有该持锁尝试被 abandon、租约到期（包括传输途中或在派发处理函数／初始确认前到期），或启动恢复时满足 `delivery_count >= N`，才以 `reason=MaxDeliveryCountExceeded` 转入死信。`ReceiveDeferred` 增加计数，但当前不使用 N 作为准入检查。`0` 使用默认值 10。 |
 | `default_ttl_ms` | int（ms） | `0` = 不限 | 消息 TTL 的默认值**与上限**。Send 的较短正 `ttl_ms` 会生效；较长值被截到上限。定时 Send 的有效 TTL 从计划可见时刻起算。到期时结束普通交付，并转入 DLQ 或丢弃，参见 `dead_letter_on_expire`。 |
 | `dead_letter_on_expire` | bool | `true` | TTL 到期时：`true` → 转入 DLQ；`false` → 静默丢弃。 |
 | `dedup_window_ms` | int（ms） | `0` = **关闭** | 重复检测窗口。`0` 完全关闭去重（此时 `message_id` 只是元数据）。`>0` 合并窗口内相同 `message_id` 的重复发送，参见 [`Message` 对象 → `message_id`、去重与唯一性](#message_id-dedup--uniqueness)。 |
@@ -501,13 +502,13 @@ curl -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
 | 429 | `resource_exhausted` | active 与 deleting 订阅容量已满（`mqlite.ErrSubscriptionLimit`） |
 | 413 | `message_too_large` | 正文超过 `MaxMessageBytes`（默认 1 MiB），或请求解码超过 `server.MaxBodyBytes`（默认 32 MiB） |
 | 499 | `canceled` | 请求 context 被取消。托管 Receiver 自身 context 仍有效时，将收到的 499 视为瞬时错误并重试同一 Receive 尝试。调用方取消会停止 Receive 重试并取消 处理函数 context；`Run` 返回前仍会等待活动 处理函数、续锁和有界的清理结算结束。参见[消费者停止边界](operations.md#consumer-stops-and-host-interruptions)。 |
-| 503 | `unavailable` | Broker 优雅排空在 `Receive` 第一次 领取 前阻止了它。响应包含 `Retry-After: 1`（启用 CORS 时也向浏览器代码公开）；应使用**同一** `receive_attempt_id` 重试，因为本请求本身可能正重放此前响应丢失的 领取。已经完成一次确认空轮次的长轮询则以 `200` 和空 `messages` 列表唤醒。 |
+| 503 | `unavailable` | 未提交任何写入的临时 broker 不可用（`mqlite.ErrUnavailable`）：包括 broker 优雅排空在 `Receive` 第一次 领取 前将其拦截（v0.4.3+），以及远程写入准入背压和已确认的提交前／执行前争用重试耗尽（v0.4.4+——v0.4.3 在提交前争用耗尽时返回 `500 internal`）。响应包含 `Retry-After: 1`（启用 CORS 时也向浏览器代码公开）。调用方可按退避策略重试；对于 `Receive`，应使用**同一** `receive_attempt_id` 重试，因为本请求本身可能正重放此前响应丢失的 领取。已经完成一次确认空轮次的长轮询则以 `200` 和空 `messages` 列表唤醒。 |
 | 503 | `outcome_unknown` | 远程（Turso/libSQL）写入丢失提交回执，**可能已生效，也可能未生效**。**不要盲目重试**；按 `message_id`/去重进行消息对账，或按保留的公开密钥 ID 对账密钥操作（`mqlite.ErrOutcomeUnknown`）。只会发生于远程存储，不会发生于本地文件/`:memory:`。 |
 | 500 | `internal` | 非预期服务端错误 |
 
 `503 outcome_unknown` 一行描述的是 broker 自己生成的响应。Go SDK 对生命周期删除收到的任何 HTTP 5xx 都视为 `ErrOutcomeUnknown`，即使信封代码为 `internal`，因为中间层可能在 broker 已提交后生成该响应。
 
-Go SDK 重新导出 `mqlite.ErrLockLost`、`ErrDedupConflict`、`ErrInvalidArgument` 和 `ErrOutcomeUnknown` 等 sentinel 错误，使 `errors.Is` 在嵌入式和客户端模式下都能工作。队列或订阅删除一旦被接受，即使类型化 HTTP 结果为 `state:"deleting"`，该操作也属于成功。
+Go SDK 重新导出 `mqlite.ErrLockLost`、`ErrDedupConflict`、`ErrInvalidArgument`、`ErrUnavailable` 和 `ErrOutcomeUnknown` 等 sentinel 错误，使 `errors.Is` 在嵌入式和客户端模式下都能工作。队列或订阅删除一旦被接受，即使类型化 HTTP 结果为 `state:"deleting"`，该操作也属于成功。
 
 连接具备资源感知能力的 broker 时，缺失队列同时匹配 `mqlite.ErrQueueNotFound` 和更宽泛的 `mqlite.ErrNotFound`，与嵌入式模式使用相同层级。新客户端连接旧 broker 时，收到的是不含 `resource` 的旧信封，只能匹配 `ErrNotFound`。
 

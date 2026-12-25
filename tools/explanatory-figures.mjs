@@ -18,25 +18,25 @@ export const EXPLANATORY_FIGURES = Object.freeze([
   },
   {
     id: 'capacity', file: 'benchmark.md', language: '',
-    documentSha256: 'd217ac950e46a6578a76196ce4b6bd6552aad29eec44c1de34367d352509aa4a',
+    documentSha256: 'b5fb4ab4d4d5c28d8071af4128bbda0dec7f6014ecc7ce4a20ff0aacbc264fc0',
     sourceSha256: '8403c3c2c82335ff30740c6e4ea5aadbf885ebe53b4d82c56a7ea1ac81329bff',
     title: { en: 'Historical deployment sizing sample (Fly.io)', 'zh-CN': '历史部署容量样本（Fly.io）' },
   },
   {
     id: 'validation', file: 'turso.md', language: '',
-    documentSha256: '56acb6493303e0694b1f55b5f555b5fb85265b760ca6dc9e36347c61a10b3da5',
-    sourceSha256: '64247b689cb1abfc244788d648ebe1eac51aaf1e1b2eed302a7e693e8c6e2fbf',
+    documentSha256: 'bacc844c94f1603cf61e293da00dff69a7ea6df272dbec7982b7f7f6e2a0e11f',
+    sourceSha256: 'c5ace9c9d4cfc947a9021c608dc6724a959800864277289d447e8a471edc2a45',
     title: { en: 'Turso validation lanes and their entry points', 'zh-CN': 'Turso 验证分层与测试入口' },
   },
   {
     id: 'shutdown-budget', file: 'operations.md', language: 'text',
-    documentSha256: '37df5c83f56e844ce614d483c1ab82cc2746c832e19159f68cdf94d20e2881c6',
+    documentSha256: 'f31b5180ad6f7dc3ee54270b83fdf551f43b923a2243a49187044117b7ca0991',
     sourceSha256: 'b6d90cd9a19a22f34050707f22fb90b8ce0afbc6604e35a8391f6c55e20d2b90',
     title: { en: 'The outer termination grace must exceed this total', 'zh-CN': '外层终止宽限期必须大于以下总和' },
   },
   {
     id: 'creation', file: 'concepts.md', language: '',
-    documentSha256: '917a0e6567c6290819646fcaed1bf0bf51279af0539f46e64cf51f569bd87a1d',
+    documentSha256: '4a1ada8d7c125d86258e4e7d23a2f6da0183ce13a618cc185d1cbb0c78c19238',
     sourceSha256: 'e1072d2553e38dd3c7c5136341949be4051e8fdbddf5ed03711ab745df0ed64c',
     title: { en: 'Two explicit creation operations', 'zh-CN': '两种显式创建操作' },
   },
@@ -96,11 +96,11 @@ function capacity(chinese) {
 
 function validation(chinese) {
   return table(chinese ? ['测试层级', '运行条件', '测试入口', '验证范围'] : ['Lane', 'Run conditions', 'Entry point', 'Coverage'], chinese ? [
-    ['隔离测试（hermetic）', '始终运行，包含 CI', '<code style="white-space:nowrap">engine/storage_test.go</code>', '连接错误的重试分类器（conn-error retry classifier）'],
-    ['在线测试（live）', '须配置测试凭据（creds-gated）；夜间任务（nightly）', '<code style="white-space:nowrap">engine/turso_test.go</code>', '对真实 Turso 验证完整生命周期（full lifecycle）'],
+    ['隔离测试（hermetic）', '始终运行，包含 CI', '<code style="white-space:nowrap">engine/storage_test.go</code>', '连接错误重试分类器、亚线性并发扩展与本地/HTTP-Hrana 语义一致性'],
+    ['在线测试（live）', '须配置测试凭据（creds-gated）；夜间任务（nightly）', '<code style="white-space:nowrap">engine/turso_test.go</code>', '对真实 Turso 验证完整生命周期与多订阅扇出'],
   ] : [
-    ['Hermetic', 'Always, including CI', '<code style="white-space:nowrap">engine/storage_test.go</code>', 'Connection-error retry classifier'],
-    ['Live', 'Credentials-gated, nightly', '<code style="white-space:nowrap">engine/turso_test.go</code>', 'Full lifecycle against real Turso'],
+    ['Hermetic', 'Always, including CI', '<code style="white-space:nowrap">engine/storage_test.go</code>', 'Connection-error retry classifier, sub-linear concurrency scaling, and local-vs-HTTP-Hrana semantic parity'],
+    ['Live', 'Credentials-gated, nightly', '<code style="white-space:nowrap">engine/turso_test.go</code>', 'Full lifecycle and multi-subscription fan-out against real Turso'],
   ], 760);
 }
 

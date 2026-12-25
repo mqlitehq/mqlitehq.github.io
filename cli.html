@@ -47,12 +47,14 @@
   </div>
 </div></nav>
 <div class="wrap">
-  <div class="stamp">Source: <a href="https://github.com/mqlitehq/mqlite/blob/main/docs/cli.md">mqlite main · docs/cli.md</a> — source v0.4.3 with unreleased changes. Latest supported release: <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3">v0.4.3</a>. These docs track main; use the linked release for published artifacts.</div>
+  <div class="stamp">Source: <a href="https://github.com/mqlitehq/mqlite/blob/main/docs/cli.md">mqlite main · docs/cli.md</a> — source v0.4.4. Latest supported release: <a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4</a>. These docs track main; use the linked release for published artifacts.</div>
   <main class="prose">
 <h1 id="cli-reference-mqlite">CLI reference (<code>mqlite</code>)</h1>
-<p>This reference documents released v0.4.3 behavior and follows <code>main</code> for later
-documentation corrections. Use the <a href="https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md">v0.4.3 CLI reference</a>
-for the exact release snapshot. Cross-invocation
+<p>This reference documents the v0.4.4 release target on <code>main</code>. Use the
+<a href="https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/cli.md">v0.4.4 CLI reference</a>
+for the v0.4.4 snapshot once tagged, or the
+<a href="https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md">v0.4.3 CLI reference</a>
+for an installed v0.4.3 binary. Cross-invocation
 local settlement and lease-preserving maintenance below are not included in
 v0.4.2; use the <a href="https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/cli.md">CLI reference at that tag</a>
 for that installed binary. See <a href="https://github.com/mqlitehq/mqlite/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
@@ -202,7 +204,17 @@ only one owning process at a time, and an expired token cannot be revived.</p>
 <p>The listen address may also come from <strong><code>MQLITE_ADDR</code></strong> (precedence: <code>--addr</code> &gt;
 <code>MQLITE_ADDR</code> &gt; <code>:6754</code>; a blank value is rejected). With auth disabled
 (<code>MQLITE_TOKENS=off</code>) the broker <strong>refuses a non-loopback bind</strong> unless
-<code>--insecure-allow-remote</code> is passed, and <strong><code>MQLITE_CORS</code> defaults to off</strong>.</p>
+<code>--insecure-allow-remote</code> is passed, and <strong><code>MQLITE_CORS</code> defaults to off</strong>.
+Mounted secret files can be loaded directly via <strong><code>MQLITE_TOKENS_FILE</code></strong> and
+<strong><code>MQLITE_MONITOR_TOKENS_FILE</code></strong> (without a shell wrapper); setting both an
+environment variable and its <code>*_FILE</code> companion, or pointing at an empty or
+unreadable file, fails startup.</p>
+<h3 id="healthcheck--probe-broker-liveness"><code>healthcheck</code> — probe broker liveness</h3>
+<pre><code class="language-bash">mqlite healthcheck [--url http://127.0.0.1:6754/healthz] [--timeout 3s]
+</code></pre>
+<p>Sends an unauthenticated <code>GET</code> to <code>/healthz</code> (default derived from <code>MQLITE_ADDR</code>
+or <code>http://127.0.0.1:6754/healthz</code>) and exits <code>0</code> only on HTTP <code>200</code>, allowing
+minimal <code>FROM scratch</code> container healthchecks with no external tools.</p>
 <p>Serves the RPC API, the open <code>/</code> + <code>/healthz</code>, and — unless <code>MQLITE_UI=off</code> —
 the embedded admin console at <code>/ui</code>. With the console enabled, opening <code>/</code> in an
 interactive browser redirects to <code>/ui/</code>; curl and JSON clients still receive the

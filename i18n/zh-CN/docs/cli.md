@@ -1,6 +1,6 @@
 # CLI 参考（`mqlite`）
 
-本文档介绍已发布 v0.4.3 的行为，并跟随 `main` 进行后续文档修订。准确发布快照见 [v0.4.3 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md)。下文所述的跨调用本地结算和保留租约的维护行为不包含在 v0.4.2 中；如果使用该版本的已安装二进制程序，请参阅[该 tag 对应的 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/cli.md)。另见 [CHANGELOG.md](../CHANGELOG.md)。
+本文档记录 `main` 上面向 v0.4.4 发布目标的行为。打标签后的 v0.4.4 准确快照见 [v0.4.4 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.4/docs/cli.md)，已安装的 v0.4.3 二进制程序请见 [v0.4.3 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.3/docs/cli.md)。下文所述的跨调用本地结算和保留租约的维护行为不包含在 v0.4.2 中；如果使用该版本的已安装二进制程序，请参阅[该 tag 对应的 CLI 参考](https://github.com/mqlitehq/mqlite/blob/v0.4.2/docs/cli.md)。另见 [CHANGELOG.md](../CHANGELOG.md)。
 
 一个二进制程序，**两种模式**——同一组命令既可访问本地 SQLite 数据库（嵌入式模式），也可访问运行中的 broker（客户端模式），由环境变量决定：
 
@@ -68,7 +68,13 @@ MQLITE_DB=file:/data/mq.db MQLITE_TOKENS=mqk_dev mqlite serve --addr :6754
 | `--metrics` | `false` | 在 API 端口上启用经过认证的 `/metrics`；覆盖 `MQLITE_METRICS`；`--metrics=false` 可禁用 |
 | `--insecure-allow-remote` | `false` | 认证禁用时，允许绑定非环回地址（否则拒绝） |
 
-监听地址也可以来自 **`MQLITE_ADDR`**（优先级：`--addr` > `MQLITE_ADDR` > `:6754`；空白值会被拒绝）。禁用认证（`MQLITE_TOKENS=off`）时，除非传入 `--insecure-allow-remote`，否则 broker **拒绝绑定非环回地址**，且 **`MQLITE_CORS` 默认关闭**。
+监听地址也可以来自 **`MQLITE_ADDR`**（优先级：`--addr` > `MQLITE_ADDR` > `:6754`；空白值会被拒绝）。禁用认证（`MQLITE_TOKENS=off`）时，除非传入 `--insecure-allow-remote`，否则 broker **拒绝绑定非环回地址**，且 **`MQLITE_CORS` 默认关闭**。挂载的密钥文件可以通过 **`MQLITE_TOKENS_FILE`** 和 **`MQLITE_MONITOR_TOKENS_FILE`** 直接加载（无需 shell 包装脚本）；同时设置环境变量及其对应的 `*_FILE` 变量，或指向空文件、不可读文件，都会导致启动失败。
+
+### `healthcheck`——探测 broker 存活状态
+```bash
+mqlite healthcheck [--url http://127.0.0.1:6754/healthz] [--timeout 3s]
+```
+向 `/healthz`（默认由 `MQLITE_ADDR` 推导，或使用 `http://127.0.0.1:6754/healthz`）发送无认证的 `GET` 请求，且仅在收到 HTTP `200` 时以退出码 `0` 返回，使极简 `FROM scratch` 容器在不依赖外部工具的情况下即可执行健康检查。
 
 提供 RPC API、公开的 `/` 和 `/healthz`，以及嵌入式管理控制台 `/ui`（除非设置 `MQLITE_UI=off`）。启用控制台时，在交互式浏览器中打开 `/` 会重定向到 `/ui/`；curl 和 JSON 客户端仍收到机器可读的服务发现信息。只需一个参数，即可在同一 API 端口启用 Prometheus：
 

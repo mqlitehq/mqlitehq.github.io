@@ -47,7 +47,7 @@
   </div>
 </div></nav>
 <div class="wrap">
-  <div class="stamp"><a class="document-label" href="benchmark.html" aria-current="page">性能测试</a> · 来源：<a href="https://github.com/mqlitehq/mqlite/blob/main/docs/benchmark.md">mqlite main · docs/benchmark.md</a> — 源码 v0.4.3（含未发布变更）。最新受支持版本：<a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3">v0.4.3</a>。本文档跟随 main；使用已发布产物时，请查阅对应版本的文档。</div>
+  <div class="stamp"><a class="document-label" href="benchmark.html" aria-current="page">性能测试</a> · 来源：<a href="https://github.com/mqlitehq/mqlite/blob/main/docs/benchmark.md">mqlite main · docs/benchmark.md</a> — 源码 v0.4.4。最新受支持版本：<a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4</a>。本文档跟随 main；使用已发布产物时，请查阅对应版本的文档。</div>
   <main class="prose">
 <h1 id="mqlite-benchmarks-sizing--tuning">mqlite 基准测试、容量规划与调优</h1>
 <p>本文展示 mqlite 引擎在真实工作负载下测得的、可复现的数据——<strong>并非</strong>单一吞吐量数字——并说明这些数据对<strong>部署容量规划</strong>与<strong>调优</strong>的意义。测试套件覆盖吞吐量、写放大、<strong>整个进程的内存与回收</strong>、<strong>数据库文件膨胀与回收</strong>、<strong>携带键值属性的丰富消息</strong>、<strong>消息体大小扫描</strong>，以及<strong>负载升降与消费者反复上线下线</strong>。测试分别在<strong>本地</strong>（高速多核机器）和有意选择的微型<strong>云端</strong>机器上运行，呈现不同条件下的真实表现。</p>
@@ -235,10 +235,12 @@ go test ./engine -run &#39;^$&#39; -bench &#39;^BenchmarkHranaSingleLeaseExec$&#
 <p>在每秒 1,000 条的测试中，监控阶段的 WAL 峰值为对应基线的 4.32–5.34 倍。每个阶段结束后，被动检查点报告没有占用中的读操作，且全部帧均已完成检查点处理；之后执行的截断检查点使 WAL 归零。因此，即使读操作结束后可以回收文件，观测也可能导致暂时的 WAL 增长。生产环境应从 15 秒的抓取间隔开始，再结合目标积压与硬件，测量刷新耗时、WAL 增长和前台 p99。</p>
 <h2 id="remote-turso-trend-soak">远程 Turso 趋势浸泡测试</h2>
 <p>手动触发的 <strong>Turso 性能浸泡测试</strong> Action 让一个包内部 Engine 直接访问专用验证数据库。它独立于 HTTP broker，使用四条闭环测试通道：两个标准队列、一个 <code>group_fifo</code> 队列和一个 <code>strict_fifo</code> 队列。每条通道反复发送一个唯一的 256 字节消息体，接收并验证该消息体完全一致，然后完成消息，再开始下一轮。这样既能保持存活消息工作集有界，又能运行正常的后台维护。</p>
-<p>四条逻辑通道共享一个固定准入限制：测试程序最多同时进行一次数据库调用（<code>metadata.json</code> 中的 <code>foreground_max_in_flight=1</code>）。它们的初始启动时间名义上分别错开 0、250、500 和 750 ms；元数据将其记录为 250 ms 的通道启动错峰。相对于四连接的远程连接池，这样可以避免同步启动突发，并将前台调用需求保持在连接池上限以下，为正常后台维护留出余量。该配置有意采用可持续的稳定性与趋势负载。它不是容量测试，其吞吐量不能解释为后端的最大吞吐量。</p>
-<p>准入限制只适用于测试程序发起的调用。Engine 后台工作任务绕过该限制，而且它并不预留 Turso 主节点上串行化的写锁。</p>
+<p>四条通道和监控查询（<code>Stats</code> 与结算回执计数）共享最多四个并发数据库调用的限制。测试程序在 <code>metadata.json</code> 中将该限制记录为 <code>foreground_max_in_flight=4</code>，并将各通道初始启动时间错开 250 ms（名义偏移分别为 0、250、500 和 750 ms）以分散初始调用。</p>
+<p>该限制与远程连接池的四个连接一致。Engine 后台工作任务绕过测试程序限制，但共用该连接池。测试程序既不专门为维护任务预留连接，也不预留 Turso 主节点的写锁。该工作负载下的吞吐量用于跟踪稳定性与趋势，而非衡量后端的最大容量。</p>
 <p>触发工作流时可选择 2、10 或 30 分钟。先运行 2 分钟，验证凭据、清理和证据收集；再用 30 分钟完成预期的持续趋势检查。该工作流与已有 Turso nightly 套件共享一个仓库级并发锁，因为两者都会通过 <code>TestMain</code> 重置同一数据库。两个工作流在测试获准重置数据库前，都会按失败关闭原则校验验证主机白名单。绝不能将任一工作流指向生产数据库。</p>
-<p>产物每分钟记录一次数据，最后不足一分钟的窗口也会额外记录一次，内容包括：各通道及总体的 cycles/s；Send、Receive、Complete 和端到端的 p50/p95/p99 与最大延迟；空结果/错误计数；队列积压；结算回执计数；存储结果与重试；连接池等待；后台维护轮次状态；以及运行器能够提供的 Go 堆、RSS、goroutine、GC 和进程 CPU。维护快照从进程内存复制，不会额外查询远程数据库。<code>metadata.json</code>、<code>windows.jsonl</code>、<code>summary.json</code>、<code>summary.md</code> 和测试日志保留 14 天。错误、消息体不匹配、账目核对失败、最终仍有积压或精确清理失败，均使测试失败；失败前已经写出的证据仍可上传。前台失败和各窗口的存储错误记录安全生成的类别、可获得的 HTTP/SQLite 状态，以及单向错误指纹。证据中绝不复制提供方文本、URL、凭据或消息体；指纹仅用作关联私有日志的键。</p>
+<p>产物每分钟记录一次数据，最后不足一分钟的窗口也会额外记录一次，内容包括：各通道及总体的 cycles/s；Send、Receive、Complete 和端到端的 p50/p95/p99 与最大延迟；空结果/错误计数；队列积压；结算回执计数；存储结果与重试；连接池等待；后台维护轮次状态；以及运行器能够提供的 Go 堆、RSS、goroutine、GC 和进程 CPU。</p>
+<p>每个窗口仅列出该窗口内发生过调用或重试的存储操作。例如，某分钟内没有事务调用或重试时，<code>storage.operations</code> 中会省略 <code>transaction</code>。</p>
+<p>维护快照从进程内存复制，不会额外查询远程数据库。<code>metadata.json</code>、<code>windows.jsonl</code>、<code>summary.json</code>、<code>summary.md</code> 和测试日志保留 14 天。错误、消息体不匹配、账目核对失败、最终仍有积压或精确清理失败，均使测试失败；失败前已经写出的证据仍可上传。前台失败和各窗口的存储错误记录安全生成的类别、可获得的 HTTP/SQLite 状态，以及单向错误指纹。证据中绝不复制提供方文本、URL、凭据或消息体；指纹仅用作关联私有日志的键。</p>
 <p>单次非最终 <code>Stats</code> 或结算回执计数采样，如果以 <code>connection</code> 类别失败，会被记录为缺口，并允许在下一个计划采样时恢复；测试程序不会发起额外查询来强行恢复。在该缺口期间，总体及各通道的积压和结算回执字段均为 <code>null</code>，旧值不会作为最终状态展示。整次测试中任意位置的第二次监控失败、任何其他操作或错误类别（包括工作集不变量），或者最终采样失败，都会使浸泡测试失败。每个窗口记录结构化的监控状态，摘要记录失败采样次数与恢复状态。</p>
 <p>单次失败的维护轮次可以在该任务下一次完整轮次中恢复。连续两轮失败，或测试结束时仍有一次失败未恢复，都会使浸泡测试失败。已恢复的失败仍会显示在累计维护计数器和有界诊断历史中。最终维护判定来自进程内存快照，该快照在 <code>Engine.Close</code> 停止并等待后台工作任务退出后获取；测试程序不会额外触发一轮维护来改变结果。因此，<code>windows.jsonl</code> 的最后一项是清理前的工作负载采样，而 <code>summary.json.final_maintenance</code> 是关闭后的终态。运行器取消或外层测试超时可能中断最终清理；下一次测试的 <code>TestMain</code> 重置和按命名空间进行的启动清理会移除这些残留。</p>
 <p>首个到最后一个窗口的变化仅作描述，没有性能阈值，因为 GitHub 托管运行器的位置、共享 CPU 和网络路径都会引入噪声。Turso 不通过该客户端提供物理数据库或 WAL 文件大小；对应 JSON 字段为 <code>null</code>，绝不使用容易误导的零值。结算回执保留 30 分钟，因此一次 30 分钟测试的最终回执数是当前保留窗口的快照，不是整个生命周期内的完成总数。</p>

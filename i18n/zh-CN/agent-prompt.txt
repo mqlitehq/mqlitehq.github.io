@@ -93,9 +93,11 @@
   403 permission_denied · 404 not_found ·
   409 name_conflict / already_exists / lock_lost / key_conflict /
       queue_not_empty / subscription_not_empty ·
-  413 message_too_large · 429 resource_exhausted · 503 outcome_unknown。
-  遇到 409 lock_lost，应重新执行 Receive，而不是重试结算。503
-  outcome_unknown 可能已经提交；应核对结果，而不是盲目重试。
+  413 message_too_large · 429 resource_exhausted · 503 unavailable / outcome_unknown。
+  遇到 409 lock_lost，应重新执行 Receive，而不是重试结算。遇到 503 unavailable
+  （Retry-After: 1），写入未提交——可按退避策略重试（Receive 应保留同一
+  receive_attempt_id）。503 outcome_unknown 可能已经提交；应核对结果，
+  而不是盲目重试。
   精确结算回执从记录时起保留 30 分钟；重放不会延长
   窗口，资源删除或到期可能使重放提前结束。如果核对结果需要超出
   该窗口，应保留应用侧证据。

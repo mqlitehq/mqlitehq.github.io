@@ -47,12 +47,12 @@
   </div>
 </div></nav>
 <div class="wrap">
-  <div class="stamp"><a class="document-label" href="dependencies.html" aria-current="page">依赖与兼容性</a> · 来源：<a href="https://github.com/mqlitehq/mqlite/blob/main/docs/dependencies.md">mqlite main · docs/dependencies.md</a> — 源码 v0.4.3（含未发布变更）。最新受支持版本：<a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.3">v0.4.3</a>。本文档跟随 main；使用已发布产物时，请查阅对应版本的文档。</div>
+  <div class="stamp"><a class="document-label" href="dependencies.html" aria-current="page">依赖与兼容性</a> · 来源：<a href="https://github.com/mqlitehq/mqlite/blob/main/docs/dependencies.md">mqlite main · docs/dependencies.md</a> — 源码 v0.4.4。最新受支持版本：<a href="https://github.com/mqlitehq/mqlite/releases/tag/v0.4.4">v0.4.4</a>。本文档跟随 main；使用已发布产物时，请查阅对应版本的文档。</div>
   <main class="prose">
 <h1 id="dependency-policy--the-go-121-floor">依赖策略与 go 1.21 最低版本</h1>
 <p>MQLite 将 <code>go.mod</code> 的最低版本固定为 <strong><code>go 1.21</code></strong>，使 SDK 仍可直接嵌入尚未升级工具链的项目（MQLITE-1）。这一决定锁定了两个依赖；本文说明锁定原因、代价，以及如何防止无意间解除限制。</p>
 <h2 id="remote-only-companion-module">仅远程访问的配套模块</h2>
-<p>只调用 broker 的应用可以改用官方的 <a href="https://github.com/mqlitehq/mqlite-go">MQLite Remote Client for Go</a>。其模块路径仍为 <code>github.com/mqlitehq/mqlite-go</code>；已发布版本 <code>v0.1.2</code> 的源码最低要求是 Go 1.13，且仅使用标准库，因此不会链接嵌入式引擎、SQLite、libSQL/Turso 或 CGO。
+<p>只调用 broker 的应用可以改用官方的 <a href="https://github.com/mqlitehq/mqlite-go">MQLite Remote Client for Go</a>。其模块路径仍为 <code>github.com/mqlitehq/mqlite-go</code>；版本 <code>v0.1.3</code>（与 <code>v0.1.2</code> 一样）的源码最低要求是 Go 1.13，且仅使用标准库，因此不会链接嵌入式引擎、SQLite、libSQL/Turso 或 CGO。
 较低的最低版本是兼容性承诺，并不建议在生产环境运行已停止维护的工具链：应尽可能使用仍受支持的 Go 版本构建。应用需要嵌入式模式、事务发件箱（transactional outbox）、规范化观测数据解码或托管访问密钥管理时，应使用本主模块。</p>
 <h2 id="what-the-floor-freezes">最低版本限制锁定了哪些依赖</h2>
 <table>
@@ -92,7 +92,12 @@
 <p>固定依赖版本不仅需要运行扫描器，也需要检查上游缺陷。CI 对源码运行 <code>govulncheck</code>，并使用 GoReleaser 发布矩阵扫描全部六种操作系统/架构组合上的两种实际二进制。发布钩子会再次执行二进制扫描，Docker 也扫描其实际构建产物。产物保留符号，使扫描器能够识别实际链接的代码，而不是退回到模块级匹配。没有排除任何安全公告。发现可达漏洞时，必须修复漏洞或明确调整兼容性最低版本；最低版本要求不能凌驾于安全之上。</p>
 <p>例如，<a href="https://pkg.go.dev/vuln/GO-2026-5024">GO-2026-5024</a> 影响当前 MQLite 二进制没有调用的一个 <code>x/sys/windows</code> 函数。Windows 源码分析和保留符号的二进制扫描都确认了这一边界。后续代码或依赖改动如果增加了调用，二进制门禁仍必须通过。</p>
 <p>Go 漏洞扫描并不覆盖全部原生 SQLite 缺陷。SQLite 的 <a href="https://www.sqlite.org/wal.html#the_wal_reset_bug">WAL-reset 问题</a> 会影响较旧的 SQLite 版本，触发条件是多个连接并发写入同一个 WAL 数据库或对其执行 checkpoint。MQLite 将本地写入和 checkpoint 串行安排在一个 SQL 连接上。另一个本地连接使用 SQLite <code>mode=ro</code> 和 <code>query_only</code> 进行观测读取，因此无法写入或执行 checkpoint。外部备份连接必须保持只读，绝不能对正在使用的数据库文件启动另一个写入者或 checkpoint 执行者。<a href="operations.html#consistent-backups">运维手册</a> 保留了这一限制。更改连接模型前，应审阅原生引擎的安全公告。</p>
-<p>容器操作系统软件包与 Go 依赖属于不同的安全边界。运行时镜像会先在受支持的 Alpine 分支内升级已安装的 APK 软件包，再添加证书和时区数据。受支持的基础镜像标签也可能包含较旧软件包：Alpine 3.24.1 包含 OpenSSL 3.5.7，而其软件仓库提供了修复 <a href="https://openssl-library.org/news/secadv/20260813.txt">CVE-2026-14456</a> 的 3.5.8 补丁。现有 Docker CI 任务使用经过校验和验证的 Trivy 发行版和最新漏洞数据库，独立于 <code>govulncheck</code> 扫描实际镜像中的操作系统软件包。HIGH/CRITICAL 漏洞会使任务失败，不排除任何安全公告；JSON 报告作为 artifact 保留。更新扫描器时，应先审阅官方发行说明，再同时更新版本和校验和。CI 与发布镜像构建均绕过运行时阶段缓存，确保即使基础标签未变也会执行 APK 升级。最终发布候选的确切镜像在晋级前也必须通过操作系统扫描。MQLite 的静态 Go 二进制并不链接这些系统 OpenSSL 库，但这不能作为发布可避免的运行时漏洞软件包的理由。</p>
+<p>容器操作系统软件包与 Go 依赖属于不同的安全边界。由于 <code>mqlite</code> 编译为完全静态的纯 Go 二进制（<code>CGO_ENABLED=0</code>），运行时镜像使用 <code>FROM scratch</code>，不包含任何操作系统用户态、shell、libc 或包管理器。镜像仅从构建阶段复制静态二进制、TLS CA 证书（<code>/etc/ssl/certs/ca-certificates.crt</code>）、IANA 时区数据（<code>/usr/share/zoneinfo</code>）、许可证/声明以及可写的 <code>/data</code> 和 <code>/tmp</code> 目录。Docker CI 与发布镜像门禁对每个多平台候选镜像（<code>linux/amd64</code> 与 <code>linux/arm64</code>）强制执行三项独立检查：</p>
+<ol>
+<li>构建阶段使用 <code>govulncheck -mode=binary</code> 扫描保留符号（<code>-ldflags &quot;-w&quot;</code>）的已编译静态二进制。</li>
+<li><code>.github/scripts/image_candidate.py</code> 按严格的极简 <code>scratch</code> 白名单审计每个 OCI 层（拒绝任何预期之外的文件、目录、设备/FIFO、whiteout 或逃逸 <code>/usr/share/zoneinfo</code> 的符号链接）。</li>
+<li>经校验和验证的 Trivy 发行版（<code>--scanners vuln --pkg-types os --severity HIGH,CRITICAL</code>）使用最新漏洞数据库扫描每个导出的平台归档，校验精确的 <code>ImageID</code>、<code>DiffIDs</code> 和平台元数据，拒绝任何检测到的操作系统用户态或操作系统软件包清单，且一旦出现 HIGH/CRITICAL 发现即判定失败，不排除任何安全公告。（这项操作系统软件包 Trivy 门禁连同 Go <code>govulncheck -mode=binary</code> 门禁及 OCI 层白名单，均为各自独立的有界检查，并不构成对所有外部组件或全部严重级别均零发现的笼统承诺。）更新扫描器时，应先审阅官方发行说明，再同时更新版本和校验和。CI 与发布镜像构建均绕过运行时阶段缓存并拉取最新构建器输入，确保 CA 证书与 Go 工具链安全补丁保持最新。</li>
+</ol>
 <h2 id="how-the-freeze-is-enforced">如何强制执行版本锁定</h2>
 <ol>
 <li><strong><code>.github/dependabot.yml</code></strong> 忽略 <code>modernc.org/sqlite &gt;=1.36.2</code> 和 <code>golang.org/x/sys &gt;=0.31.0</code>，避免 Dependabot 持续创建无法合并的 PR。</li>
